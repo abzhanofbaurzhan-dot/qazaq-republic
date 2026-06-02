@@ -1,0 +1,2372 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QAZAQ REPUBLIC — Система заявок</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--tp:#1a1a1a;--ts:#666;--tt:#999;--bg:#fff;--bg2:#f5f5f5;--br:#e0e0e0;--br2:#ccc;--body:#ebebeb;--shadow:0 2px 10px rgba(0,0,0,.1);--rl:8px;--rm:5px;--font:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}
+[data-theme="dark"]{--tp:#ebebeb;--ts:#999;--tt:#666;--bg:#1e1e1e;--bg2:#282828;--br:#383838;--br2:#484848;--body:#141414;--shadow:0 2px 14px rgba(0,0,0,.5)}
+html,body{font-family:var(--font);color:var(--tp);font-size:14px;background:var(--body);transition:background .25s,color .25s}
+body{padding:10px}
+input,select,textarea,button{font-family:var(--font);color:var(--tp)}
+input,select,textarea{width:100%;font-size:12px;border:.5px solid var(--br2);border-radius:var(--rm);padding:7px 9px;background:var(--bg);transition:all .2s}
+input:focus,select:focus,textarea:focus{outline:2px solid #4A90E2;outline-offset:-1px;border-color:transparent}
+textarea{resize:vertical;min-height:68px}
+.ie{border-color:#E24B4A!important}
+.ferr{font-size:10px;color:#c0392b;margin-top:3px;display:none}
+
+/* APP */
+.app{max-width:1380px;margin:0 auto;background:var(--bg);border-radius:var(--rl);padding:14px;box-shadow:var(--shadow);transition:background .25s}
+
+/* HEADER */
+.hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;gap:10px;flex-wrap:wrap}
+.qr-wrap{display:flex;align-items:center;gap:10px}
+.qr-box{width:38px;height:38px;background:var(--tp);color:var(--bg);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;letter-spacing:-.5px;flex-shrink:0;transition:all .25s}
+.qr-name{font-size:15px;font-weight:700;letter-spacing:.04em;line-height:1.1}
+.qr-sub{font-size:10px;color:var(--ts);margin-top:1px}
+.hdr-right{display:flex;align-items:center;gap:8px}
+.theme-lbl{font-size:11px;color:var(--ts)}
+.toggle{width:40px;height:22px;background:var(--br2);border-radius:100px;border:none;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+[data-theme="dark"] .toggle{background:#4A90E2}
+[data-theme="dark"] .toggle::after{transform:translateX(18px)}
+
+/* ROLE TABS */
+.rtabs{display:grid;grid-template-columns:repeat(5,1fr);border:.5px solid var(--br);border-radius:var(--rl);overflow:hidden;margin-bottom:12px}
+.rtab{padding:9px 5px;border:none;background:var(--bg2);cursor:pointer;font-size:11px;color:var(--ts);transition:all .15s;text-align:center;border-right:.5px solid var(--br);position:relative}
+.rtab:last-child{border-right:none}
+.rtab.active{background:var(--tp);color:var(--bg);font-weight:600}
+.rtab .rl{font-weight:500;font-size:11px}
+.rtab .rs{font-size:9px;margin-top:2px;opacity:.75}
+.rtab .lk{font-size:9px;opacity:.45;margin-top:1px;color:inherit}
+
+/* BTN */
+.btn{display:inline-flex;align-items:center;gap:4px;padding:7px 12px;font-size:11px;border-radius:var(--rm);cursor:pointer;border:.5px solid var(--br2);background:transparent;color:var(--tp);transition:all .15s;white-space:nowrap}
+.btn:hover{background:var(--bg2)}
+.btn.primary{background:var(--tp);color:var(--bg);border-color:transparent}
+.btn.primary:hover{opacity:.82}
+.btn.xls{background:#EAF3DE;color:#27500A;border-color:transparent}
+.btn.xls:hover{background:#C0DD97}
+.btn.sm{padding:4px 9px;font-size:10px}
+.btn.danger{color:#c0392b;border-color:#c0392b}
+.btn.ok{background:#EAF3DE;color:#27500A;border-color:transparent}
+.btn.ok:hover{background:#C0DD97}
+.btn.wa{background:#25D366;color:#fff;border-color:transparent}
+.btn.wa:hover{opacity:.85}
+
+/* USER CARD */
+.ucard{border:.5px solid var(--br);border-radius:var(--rl);overflow:hidden}
+.utabs{display:flex;border-bottom:.5px solid var(--br)}
+.utab{flex:1;padding:10px;border:none;background:var(--bg2);cursor:pointer;font-size:12px;color:var(--ts);border-bottom:2px solid transparent;transition:all .15s}
+.utab.active{background:var(--bg);color:var(--tp);border-bottom-color:var(--tp);font-weight:500}
+.ubody{padding:14px}
+
+/* DEPT */
+.dept-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.dept-btn{border:.5px solid var(--br);border-radius:var(--rl);padding:18px 12px;text-align:center;cursor:pointer;background:var(--bg);transition:all .2s;color:var(--tp)}
+.dept-btn:hover{border-color:var(--br2);background:var(--bg2)}
+.dept-btn.sel{border-color:var(--tp);background:var(--bg2);font-weight:600}
+.dept-btn .dn{font-size:14px;font-weight:700;margin-bottom:5px}
+.dept-btn .dd{font-size:10px;color:var(--ts)}
+
+/* TYPE BUTTONS */
+.tgrid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.topt{border:.5px solid var(--br);border-radius:var(--rm);padding:6px 12px;cursor:pointer;background:var(--bg);transition:all .15s;font-size:11px;font-weight:500;color:var(--tp)}
+.topt:hover{background:var(--bg2)}
+.topt.sel{border-color:var(--tp);background:var(--bg2);font-weight:700}
+
+/* FIELD */
+.field{margin-bottom:10px}
+.field label{display:block;font-size:11px;color:var(--ts);margin-bottom:4px;font-weight:500}
+.req{color:#E24B4A}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ffoot{display:flex;justify-content:flex-end;gap:7px;margin-top:12px}
+
+/* INFO BOX */
+.info-box{background:linear-gradient(135deg,#E6F1FB,#D4E8FF);border:.5px solid #4A90E2;border-radius:var(--rl);padding:11px 13px;margin-bottom:13px;font-size:11px;color:#0C447C;line-height:1.5}
+.info-box strong{font-size:12px;display:block;margin-bottom:3px}
+
+/* FILE UPLOAD */
+.file-zone{border:1.5px dashed var(--br2);border-radius:var(--rm);padding:12px;text-align:center;cursor:pointer;background:var(--bg2);transition:all .2s;margin-bottom:4px}
+.file-zone:hover{border-color:#4A90E2;background:#EBF3FC}
+.file-zone input[type=file]{display:none}
+.flist{margin-top:6px;display:flex;flex-wrap:wrap;gap:5px}
+.ftag{background:var(--bg2);border:.5px solid var(--br);border-radius:var(--rm);padding:3px 8px;font-size:10px;display:flex;align-items:center;gap:5px}
+.ftag .fx{cursor:pointer;color:#c0392b;font-weight:700;margin-left:2px}
+.fattach{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.flink{background:var(--bg2);border:.5px solid var(--br);border-radius:var(--rm);padding:3px 8px;font-size:10px;color:#4A90E2;text-decoration:none;cursor:pointer}
+.flink:hover{background:#EBF3FC}
+
+/* ADMIN SHELL */
+.shell{display:grid;grid-template-columns:210px 1fr;min-height:520px;border:.5px solid var(--br);border-radius:var(--rl);overflow:hidden}
+.sidebar{background:var(--bg2);border-right:.5px solid var(--br);display:flex;flex-direction:column;transition:background .25s}
+.sb-logo{padding:12px 14px 10px;border-bottom:.5px solid var(--br)}
+.sb-logo-t{font-size:11px;font-weight:700}
+.sb-logo-s{font-size:10px;color:var(--ts);margin-top:1px}
+.snav{flex:1;overflow-y:auto;padding:7px}
+.nl{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--tt);padding:8px 8px 3px;font-weight:600}
+.ni{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:var(--rm);cursor:pointer;font-size:11px;color:var(--ts);border:none;background:transparent;width:100%;text-align:left;transition:all .15s;font-family:var(--font)}
+.ni:hover{background:var(--bg);color:var(--tp)}
+.ni.active{background:var(--bg);color:var(--tp);font-weight:600}
+.nc{margin-left:auto;font-size:10px;background:var(--bg2);border:.5px solid var(--br);border-radius:100px;padding:1px 5px;flex-shrink:0;color:var(--ts)}
+.ni.active .nc{background:#E6F1FB;color:#0C447C;border-color:transparent}
+.amain{display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:.5px solid var(--br);gap:8px;flex-wrap:wrap}
+.topbar-title{font-size:13px;font-weight:600}
+.ta{display:flex;gap:5px;flex-wrap:wrap}
+.acontent{flex:1;overflow-y:auto;padding:13px 14px}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:12px}
+.sc{background:var(--bg2);border-radius:var(--rm);padding:9px 11px;transition:background .25s}
+.sn{font-size:20px;font-weight:700;line-height:1}
+.sl{font-size:10px;color:var(--ts);margin-top:2px}
+
+/* CARDS */
+.rlist{display:flex;flex-direction:column;gap:8px}
+.rc{background:var(--bg);border:.5px solid var(--br);border-radius:var(--rl);padding:11px 13px;transition:all .2s}
+.rc:hover{border-color:var(--br2)}
+.rc.urg{border-left:3px solid #E24B4A}
+.rc.pend{border-left:3px solid #F39C12}
+.rt{display:flex;align-items:flex-start;gap:9px}
+.ri{min-width:34px;height:34px;border-radius:var(--rm);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px;font-weight:700;line-height:1.2;padding:2px;text-align:center}
+.ri.razvit{background:#E8F4FF;color:#1A5C9A}
+.ri.aho{background:#F0E8FF;color:#5A1A9A}
+.rb{flex:1;min-width:0}
+.rtr{display:flex;align-items:center;gap:5px;margin-bottom:3px;flex-wrap:wrap}
+.rtit{font-size:12px;font-weight:600}
+.rid{font-size:10px;color:var(--tt)}
+.rdesc{font-size:11px;color:var(--ts);line-height:1.5;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rf{display:flex;align-items:center;justify-content:space-between;margin-top:9px;gap:6px;flex-wrap:wrap}
+.rmeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mi{font-size:10px;color:var(--ts)}
+.ract{display:flex;gap:4px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:100px;font-size:10px;font-weight:600}
+.badge.new,.badge.approved{background:#E6F1FB;color:#0C447C}
+.badge.pending{background:#FDF3E3;color:#7D4E00}
+.badge.progress{background:#FAEEDA;color:#633806}
+.badge.done{background:#EAF3DE;color:#27500A}
+.badge.rejected{background:#FCEBEB;color:#791F1F}
+.badge.high{background:#FAEEDA;color:#633806}
+.badge.urgent{background:#FCEBEB;color:#791F1F}
+.empty{text-align:center;padding:2.5rem;color:var(--ts);font-size:12px}
+
+/* STATUS TRACK */
+.track{display:flex;align-items:flex-start;margin:10px 0 4px}
+.trk-step{display:flex;flex-direction:column;align-items:center;flex:1}
+.trk-row{display:flex;align-items:center;width:100%}
+.trk-dot{width:10px;height:10px;border-radius:50%;background:var(--br);border:2px solid var(--br2);flex-shrink:0;transition:all .2s}
+.trk-dot.done{background:#27AE60;border-color:#27AE60}
+.trk-dot.cur{background:#4A90E2;border-color:#4A90E2;box-shadow:0 0 0 3px rgba(74,144,226,.18)}
+.trk-dot.rej{background:#E24B4A;border-color:#E24B4A}
+.trk-line{flex:1;height:2px;background:var(--br)}
+.trk-line.done{background:#27AE60}
+.trk-lbl{font-size:9px;color:var(--ts);margin-top:3px;text-align:center;line-height:1.2}
+.trk-lbl.done,.trk-lbl.cur{color:var(--tp);font-weight:600}
+
+/* SETTINGS */
+.sett{padding:12px}
+.stitle{font-size:13px;font-weight:700;margin-bottom:14px}
+.srow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:.5px solid var(--br)}
+.srow:last-of-type{border-bottom:none}
+.slbl{font-size:11px;font-weight:600}
+.ssub{font-size:10px;color:var(--ts);margin-top:2px}
+.sinp{width:200px;font-size:11px}
+.type-mgr{background:var(--bg2);border-radius:var(--rm);padding:8px;margin-top:6px;max-height:220px;overflow-y:auto}
+.type-row{display:flex;align-items:center;justify-content:space-between;padding:5px 6px;border-bottom:.5px solid var(--br);font-size:11px}
+.type-row:last-of-type{border-bottom:none}
+.type-add-row{display:flex;gap:6px;margin-top:8px}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.46);display:flex;align-items:center;justify-content:center;z-index:200;opacity:0;pointer-events:none;transition:opacity .2s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg);border-radius:var(--rl);padding:1.3rem 1.5rem;width:480px;max-width:96vw;max-height:90vh;overflow-y:auto;border:.5px solid var(--br);transform:translateY(12px);transition:transform .2s,background .25s;box-shadow:0 8px 32px rgba(0,0,0,.18)}
+.overlay.open .modal{transform:translateY(0)}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem}
+.mt{font-size:13px;font-weight:700}
+.xb{width:26px;height:26px;border-radius:var(--rm);border:.5px solid var(--br);background:transparent;cursor:pointer;font-size:14px;color:var(--ts);display:flex;align-items:center;justify-content:center}
+.xb:hover{background:var(--bg2)}
+
+/* LOGIN modal special */
+
+/* SIDEBAR MOBILE */
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:50}
+.sb-overlay.open{display:block}
+.sb-toggle{display:none;background:none;border:.5px solid var(--br2);border-radius:var(--rm);padding:5px 9px;font-size:15px;cursor:pointer;color:var(--tp)}
+
+/* JOURNAL */
+.jentry{display:flex;gap:8px;padding:7px 9px;background:var(--bg2);border-radius:var(--rm);margin-bottom:5px}
+.jdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.jdot.new,.jdot.approved{background:#185FA5}
+.jdot.done{background:#27AE60}
+.jdot.pending{background:#E67E22}
+.jdot.rejected{background:#C0392B}
+
+/* TOAST */
+.toast{position:fixed;bottom:14px;right:14px;background:var(--tp);color:var(--bg);border-radius:var(--rm);padding:9px 14px;font-size:11px;z-index:500;opacity:0;transform:translateY(5px);transition:all .25s;pointer-events:none;max-width:320px}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  body{padding:0}
+  .app{border-radius:0;padding:10px;box-shadow:none}
+  .rtabs{grid-template-columns:repeat(3,1fr)}
+  .rtab:nth-child(4),.rtab:nth-child(5){border-top:.5px solid var(--br)}
+  .frow{grid-template-columns:1fr}
+  .dept-grid{grid-template-columns:1fr 1fr}
+  .shell{grid-template-columns:1fr;min-height:unset}
+  .sidebar{position:fixed;top:0;left:-225px;width:225px;height:100%;z-index:60;transition:left .25s;box-shadow:2px 0 16px rgba(0,0,0,.15)}
+  .sidebar.open{left:0}
+  .sb-toggle{display:inline-flex}
+  .topbar{padding:8px 10px;flex-wrap:wrap}
+  .ta{width:100%}
+  .ta .btn{flex:1;justify-content:center;font-size:10px;padding:6px 6px}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .modal{width:100%!important;max-width:100%;border-radius:var(--rl) var(--rl) 0 0;position:fixed;bottom:0;transform:translateY(30px)}
+  .overlay{align-items:flex-end}
+  .overlay.open .modal{transform:translateY(0)}
+  .toast{left:10px;right:10px;max-width:unset}
+  .hdr-right{gap:6px}
+}
+@media(max-width:480px){
+  .rtabs{grid-template-columns:repeat(2,1fr)}
+  .rtab:nth-child(odd){border-right:.5px solid var(--br)}
+  .rtab:nth-child(even){border-right:none}
+  .rtab:not(:nth-child(1)):not(:nth-child(2)){border-top:.5px solid var(--br)}
+  .tgrid{flex-direction:column}
+  .topt{text-align:left}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="qr-wrap">
+    <div class="qr-box">QR</div>
+    <div>
+      <div class="qr-name">QAZAQ REPUBLIC</div>
+      <div class="qr-sub">Система управления заявками</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <span class="theme-lbl" id="theme-lbl">Светлая</span>
+    <button class="toggle" onclick="toggleTheme()" title="Сменить тему"></button>
+  </div>
+</div>
+
+<!-- ROLE TABS -->
+<div class="rtabs">
+  <button class="rtab active" id="tab-user" onclick="switchTab('user',this)">
+    <div class="rl">Пользователь</div>
+    <div class="rs">Подать заявку</div>
+  </button>
+  <button class="rtab" id="tab-aho_boss" onclick="switchTab('aho_boss',this)">
+    <div class="rl">Рук. АХО</div>
+    <div class="rs">Согласование</div>
+    <div class="lk">[ Вход по паролю ]</div>
+  </button>
+  <button class="rtab" id="tab-aho_exec" onclick="switchTab('aho_exec',this)">
+    <div class="rl">Исп. АХО</div>
+    <div class="rs">Выполнение АХО</div>
+    <div class="lk">[ Вход по паролю ]</div>
+  </button>
+  <button class="rtab" id="tab-razvit_exec" onclick="switchTab('razvit_exec',this)">
+    <div class="rl">Исп. Развития</div>
+    <div class="rs">Выполнение</div>
+    <div class="lk">[ Вход по паролю ]</div>
+  </button>
+  <button class="rtab" id="tab-admin" onclick="switchTab('admin',this)">
+    <div class="rl">Администратор</div>
+    <div class="rs">Управление</div>
+    <div class="lk">[ Вход по паролю ]</div>
+  </button>
+</div>
+
+<!-- ===== ПОЛЬЗОВАТЕЛЬ ===== -->
+<div id="panel-user">
+  <div class="ucard">
+    <div class="utabs">
+      <button class="utab active" onclick="uSwitch('form',this)">Подать заявку</button>
+      <button class="utab" onclick="uSwitch('mine',this)">Мои заявки <span id="u-cnt" style="background:var(--bg2);border:.5px solid var(--br);border-radius:100px;padding:0 5px;font-size:10px;margin-left:3px">0</span></button>
+    </div>
+    <div class="ubody">
+      <div id="u-form-view">
+        <div id="step1">
+          <div style="font-size:11px;color:var(--ts);margin-bottom:10px;font-weight:500">Выберите отдел</div>
+          <div class="dept-grid">
+            <button class="dept-btn" onclick="pickDept('razvit',this)">
+              <div class="dn">Развития</div>
+              <div class="dd">Электрика, мебель, ремонт, сантехника и другие</div>
+            </button>
+            <button class="dept-btn" onclick="pickDept('aho',this)">
+              <div class="dn">АХО</div>
+              <div class="dd">Административно-хозяйственный отдел</div>
+            </button>
+          </div>
+        </div>
+        <!-- Форма Развития -->
+        <div id="form-razvit" style="display:none">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+            <button class="btn sm" onclick="backDept()">Назад</button>
+            <span style="font-size:12px;font-weight:700">Отдел Развития — новая заявка</span>
+          </div>
+          <div class="field">
+            <label>Вид заявки</label>
+            <div class="tgrid" id="razvit-type-grid"></div>
+          </div>
+          <div class="frow">
+            <div class="field"><label><span class="req">*</span> ФИО заявителя</label><input id="rz-name" type="text" placeholder="Иванов Иван Иванович"><div class="ferr" id="rze-name">Укажите ФИО</div></div>
+            <div class="field"><label><span class="req">*</span> Филиал</label><select id="rz-branch"><option value="">— выберите —</option></select><div class="ferr" id="rze-branch">Выберите филиал</div></div>
+          </div>
+          <div class="frow">
+            <div class="field"><label>Место / Кабинет</label><input id="rz-room" type="text" placeholder="Каб. 301"></div>
+            <div class="field"><label>Приоритет</label><select id="rz-prio"><option value="normal">Обычный</option><option value="high">Высокий</option><option value="urgent">Срочно</option></select></div>
+          </div>
+          <div class="field"><label><span class="req">*</span> Описание проблемы</label><textarea id="rz-desc" placeholder="Подробно опишите проблему..."></textarea><div class="ferr" id="rze-desc">Заполните описание</div></div>
+          <div class="field"><label>Телефон</label><input id="rz-phone" type="tel" placeholder="+7 (___) ___-__-__"></div>
+          <div class="field">
+            <label>Прикрепить файлы</label>
+            <div class="file-zone" onclick="document.getElementById('rz-files').click()">
+              <input type="file" id="rz-files" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" onchange="handleFiles('rz')">
+              <div style="font-size:11px;color:var(--ts)">Нажмите для выбора файлов<br><span style="font-size:10px">JPG, PNG, PDF, DOC, XLS (до 2МБ)</span></div>
+            </div>
+            <div class="flist" id="rz-flist"></div>
+          </div>
+          <div class="ffoot">
+            <button class="btn" onclick="backDept()">Назад</button>
+            <button class="btn primary" onclick="submitRazvit()">Отправить заявку</button>
+          </div>
+        </div>
+        <!-- Форма АХО -->
+        <div id="form-aho" style="display:none">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+            <button class="btn sm" onclick="backDept()">Назад</button>
+            <span style="font-size:12px;font-weight:700">АХО — новая заявка</span>
+          </div>
+          <div class="info-box"><strong>Заявка проходит согласование</strong>После отправки заявка направляется Руководителю АХО. Исполнитель приступит к работе только после утверждения.</div>
+          <div class="frow">
+            <div class="field"><label><span class="req">*</span> ФИО заявителя</label><input id="ah-name" type="text" placeholder="Иванов Иван Иванович"><div class="ferr" id="ahe-name">Укажите ФИО</div></div>
+            <div class="field"><label><span class="req">*</span> Филиал</label><select id="ah-branch"><option value="">— выберите —</option></select><div class="ferr" id="ahe-branch">Выберите филиал</div></div>
+          </div>
+          <div class="field"><label><span class="req">*</span> Описание заявки</label><textarea id="ah-desc" placeholder="Подробно опишите что нужно сделать..."></textarea><div class="ferr" id="ahe-desc">Заполните описание</div></div>
+          <div class="frow">
+            <div class="field"><label>Место / Кабинет</label><input id="ah-room" type="text" placeholder="Каб. 101"></div>
+            <div class="field"><label>Телефон</label><input id="ah-phone" type="tel" placeholder="+7 (___) ___-__-__"></div>
+          </div>
+          <div class="field">
+            <label>Прикрепить файлы</label>
+            <div class="file-zone" onclick="document.getElementById('ah-files').click()">
+              <input type="file" id="ah-files" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" onchange="handleFiles('ah')">
+              <div style="font-size:11px;color:var(--ts)">Нажмите для выбора файлов</div>
+            </div>
+            <div class="flist" id="ah-flist"></div>
+          </div>
+          <div class="ffoot">
+            <button class="btn" onclick="backDept()">Назад</button>
+            <button class="btn primary" onclick="submitAho()">Отправить на согласование</button>
+          </div>
+        </div>
+      </div>
+      <!-- МОИ ЗАЯВКИ -->
+      <div id="u-mine-view" style="display:none">
+        <div class="rlist" id="u-rlist"></div>
+        <div class="empty" id="u-empty">Заявок пока нет. Подайте первую!</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== РУК. АХО ===== -->
+<div id="panel-aho_boss" style="display:none">
+  <div class="shell">
+    <aside class="sidebar" id="sb-aho_boss">
+      <div class="sb-logo"><div class="sb-logo-t">Руководитель АХО</div><div class="sb-logo-s">Согласование заявок АХО</div></div>
+      <div class="snav">
+        <div class="nl">Фильтр</div>
+        <button class="ni active" onclick="bossFilterFn('all',this)">Все заявки АХО <span class="nc" id="bn-all">0</span></button>
+        <button class="ni" onclick="bossFilterFn('pending',this)">На согласовании <span class="nc" id="bn-pending">0</span></button>
+        <button class="ni" onclick="bossFilterFn('approved',this)">Согласовано <span class="nc" id="bn-approved">0</span></button>
+        <button class="ni" onclick="bossFilterFn('rejected',this)">Отклонено <span class="nc" id="bn-rejected">0</span></button>
+        <button class="ni" onclick="bossFilterFn('progress',this)">В работе <span class="nc" id="bn-progress">0</span></button>
+        <button class="ni" onclick="bossFilterFn('done',this)">Выполнено <span class="nc" id="bn-done">0</span></button>
+      </div>
+    </aside>
+    <div class="amain">
+      <div class="topbar">
+        <button class="sb-toggle" onclick="toggleSb('sb-aho_boss','sbo-aho_boss')">Меню</button>
+        <div class="topbar-title" id="boss-title">Заявки АХО</div>
+        <div class="ta">
+          <button class="btn xls" onclick="exportXLS('aho','done')">Выполненные Excel</button>
+          <button class="btn danger" onclick="logoutRole()">Выйти</button>
+        </div>
+      </div>
+      <div class="acontent">
+        <div class="rlist" id="boss-list"></div>
+        <div class="empty" id="boss-empty" style="display:none">Заявок не найдено</div>
+      </div>
+    </div>
+  </div>
+  <div class="sb-overlay" id="sbo-aho_boss" onclick="toggleSb('sb-aho_boss','sbo-aho_boss')"></div>
+</div>
+
+<!-- ===== ИСП. АХО ===== -->
+<div id="panel-aho_exec" style="display:none">
+  <div class="shell">
+    <aside class="sidebar" id="sb-aho_exec">
+      <div class="sb-logo"><div class="sb-logo-t">Исполнитель АХО</div><div class="sb-logo-s">Только согласованные</div></div>
+      <div class="snav">
+        <div class="nl">Фильтр</div>
+        <button class="ni active" onclick="execAhoFilterFn('all',this)">Все задачи <span class="nc" id="en-all">0</span></button>
+        <button class="ni" onclick="execAhoFilterFn('approved',this)">Новые <span class="nc" id="en-approved">0</span></button>
+        <button class="ni" onclick="execAhoFilterFn('progress',this)">В работе <span class="nc" id="en-progress">0</span></button>
+        <button class="ni" onclick="execAhoFilterFn('done',this)">Выполнено <span class="nc" id="en-done">0</span></button>
+      </div>
+    </aside>
+    <div class="amain">
+      <div class="topbar">
+        <button class="sb-toggle" onclick="toggleSb('sb-aho_exec','sbo-aho_exec')">Меню</button>
+        <div class="topbar-title" id="exec-aho-title">Задачи АХО</div>
+        <div class="ta">
+          <button class="btn xls" onclick="exportXLS('aho','done')">Выполненные Excel</button>
+          <button class="btn danger" onclick="logoutRole()">Выйти</button>
+        </div>
+      </div>
+      <div class="acontent">
+        <div class="rlist" id="exec-aho-list"></div>
+        <div class="empty" id="exec-aho-empty" style="display:none">Нет доступных задач</div>
+      </div>
+    </div>
+  </div>
+  <div class="sb-overlay" id="sbo-aho_exec" onclick="toggleSb('sb-aho_exec','sbo-aho_exec')"></div>
+</div>
+
+<!-- ===== ИСП. РАЗВИТИЯ ===== -->
+<div id="panel-razvit_exec" style="display:none">
+  <div class="shell">
+    <aside class="sidebar" id="sb-razvit_exec">
+      <div class="sb-logo"><div class="sb-logo-t">Исполнитель Развития</div><div class="sb-logo-s">Заявки отдела Развития</div></div>
+      <div class="snav">
+        <div class="nl">Фильтр</div>
+        <button class="ni active" onclick="execRazvitFilterFn('all',this)">Все задачи <span class="nc" id="rn-all">0</span></button>
+        <button class="ni" onclick="execRazvitFilterFn('new',this)">Новые <span class="nc" id="rn-new">0</span></button>
+        <button class="ni" onclick="execRazvitFilterFn('progress',this)">В работе <span class="nc" id="rn-progress">0</span></button>
+        <button class="ni" onclick="execRazvitFilterFn('done',this)">Выполнено <span class="nc" id="rn-done">0</span></button>
+      </div>
+    </aside>
+    <div class="amain">
+      <div class="topbar">
+        <button class="sb-toggle" onclick="toggleSb('sb-razvit_exec','sbo-razvit_exec')">Меню</button>
+        <div class="topbar-title" id="exec-razvit-title">Задачи Развития</div>
+        <div class="ta">
+          <button class="btn xls" onclick="exportXLS('razvit','done')">Выполненные Excel</button>
+          <button class="btn danger" onclick="logoutRole()">Выйти</button>
+        </div>
+      </div>
+      <div class="acontent">
+        <div class="rlist" id="exec-razvit-list"></div>
+        <div class="empty" id="exec-razvit-empty" style="display:none">Нет задач</div>
+      </div>
+    </div>
+  </div>
+  <div class="sb-overlay" id="sbo-razvit_exec" onclick="toggleSb('sb-razvit_exec','sbo-razvit_exec')"></div>
+</div>
+
+<!-- ===== АДМИНИСТРАТОР ===== -->
+<div id="panel-admin" style="display:none">
+  <div class="shell">
+    <aside class="sidebar" id="sb-admin">
+      <div class="sb-logo"><div class="sb-logo-t">QAZAQ REPUBLIC</div><div class="sb-logo-s">Администратор</div></div>
+      <div class="snav">
+        <div class="nl">Заявки</div>
+        <button class="ni active" onclick="aN(this,'all','all')">Все <span class="nc" id="an-all">0</span></button>
+        <button class="ni" onclick="aN(this,'dept','razvit')">Отдел Развития <span class="nc" id="an-razvit">0</span></button>
+        <button class="ni" onclick="aN(this,'dept','aho')">АХО <span class="nc" id="an-aho">0</span></button>
+        <div class="nl">По статусу</div>
+        <button class="ni" onclick="aN(this,'status','new')">Новые <span class="nc" id="an-new">0</span></button>
+        <button class="ni" onclick="aN(this,'status','pending')">На согл. <span class="nc" id="an-pending">0</span></button>
+        <button class="ni" onclick="aN(this,'status','approved')">Согласовано <span class="nc" id="an-approved">0</span></button>
+        <button class="ni" onclick="aN(this,'status','progress')">В работе <span class="nc" id="an-progress">0</span></button>
+        <button class="ni" onclick="aN(this,'status','done')">Выполнено <span class="nc" id="an-done">0</span></button>
+        <button class="ni" onclick="aN(this,'status','rejected')">Отклонено <span class="nc" id="an-rejected">0</span></button>
+        <div class="nl">Настройки</div>
+        <button class="ni" onclick="aN(this,'view','users')">Пользователи <span class="nc" id="an-users">0</span></button>
+        <button class="ni" onclick="aN(this,'view','roles')">Роли <span class="nc" id="an-roles">0</span></button>
+        <button class="ni" onclick="aN(this,'view','email')">Журнал уведомлений <span class="nc" id="an-elog">0</span></button>
+        <button class="ni" onclick="aN(this,'view','settings')">Настройки системы</button>
+      </div>
+    </aside>
+    <div class="amain">
+      <div class="topbar">
+        <button class="sb-toggle" onclick="toggleSb('sb-admin','sbo-admin')">Меню</button>
+        <div class="topbar-title" id="a-title">Все заявки</div>
+        <div class="ta" id="a-btns">
+          <button class="btn xls" onclick="exportXLS('all','progress')">В работе Excel</button>
+          <button class="btn xls" onclick="exportXLS('all','done')">Выполнено Excel</button>
+          <button class="btn primary" onclick="openAdminForm()">Новая заявка</button>
+          <button class="btn danger" onclick="logoutRole()">Выйти</button>
+        </div>
+      </div>
+      <div class="acontent">
+        <div id="a-main">
+          <div class="stats-row">
+            <div class="sc"><div class="sn" id="s-all">0</div><div class="sl">Всего</div></div>
+            <div class="sc"><div class="sn" style="color:#185FA5" id="s-new">0</div><div class="sl">Новые / На согл.</div></div>
+            <div class="sc"><div class="sn" style="color:#BA7517" id="s-pr">0</div><div class="sl">В работе</div></div>
+            <div class="sc"><div class="sn" style="color:#27500A" id="s-dn">0</div><div class="sl">Выполнено</div></div>
+          </div>
+          <div class="rlist" id="a-rlist"></div>
+          <div class="empty" id="a-empty" style="display:none">Заявок не найдено</div>
+        </div>
+        <div id="a-email" style="display:none">
+          <div class="sett">
+            <div class="stitle">Журнал уведомлений</div>
+            <div id="elog-list"><div class="empty" style="padding:.8rem">Уведомлений нет</div></div>
+          </div>
+        </div>
+        <!-- ПАНЕЛЬ: ПОЛЬЗОВАТЕЛИ -->
+        <div id="a-users" style="display:none">
+          <div class="sett">
+            <div class="stitle">Управление пользователями</div>
+            <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
+              <button class="btn primary" onclick="openUserForm(null)">+ Добавить пользователя</button>
+            </div>
+            <div id="users-table"></div>
+          </div>
+        </div>
+
+        <!-- ПАНЕЛЬ: РОЛИ -->
+        <div id="a-roles" style="display:none">
+          <div class="sett">
+            <div class="stitle">Управление ролями</div>
+            <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
+              <button class="btn primary" onclick="openRoleForm(null)">+ Добавить роль</button>
+            </div>
+            <div id="roles-table"></div>
+          </div>
+        </div>
+        <div id="a-settings" style="display:none">
+          <div class="sett">
+            <div class="stitle">Настройки системы</div>
+
+            <!-- SUPABASE -->
+            <div style="background:var(--bg2);border-radius:var(--rm);padding:13px;margin-bottom:16px">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+                <div>
+                  <div class="slbl">Supabase — облачная база данных</div>
+                  <div class="ssub">Данные хранятся на сервере, доступны с любого устройства</div>
+                </div>
+                <span id="sync-badge" style="font-size:10px;padding:3px 9px;border-radius:100px;background:#F1EFE8;color:#444441;font-weight:600">Локально</span>
+              </div>
+              <div class="srow" style="padding:6px 0">
+                <div><div class="slbl">Включить Supabase</div><div class="ssub">Сохранять все данные в облаке</div></div>
+                <input type="checkbox" id="cfg-server-on" style="width:16px;height:16px;cursor:pointer;flex-shrink:0" onchange="toggleServerSync(this.checked)">
+              </div>
+              <div class="srow" style="padding:6px 0">
+                <div><div class="slbl">Project URL</div><div class="ssub">Из Settings → API в вашем проекте Supabase</div></div>
+                <input class="sinp" type="text" id="cfg-sb-url" placeholder="https://xxxx.supabase.co" style="font-size:10px;font-family:monospace">
+              </div>
+              <div class="srow" style="padding:6px 0;border-bottom:none">
+                <div><div class="slbl">Anon Public Key</div><div class="ssub">anon public (НЕ service_role) из Settings → API</div></div>
+                <input class="sinp" type="text" id="cfg-sb-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." style="font-size:10px;font-family:monospace">
+              </div>
+              <div style="display:flex;gap:7px;margin-top:10px">
+                <button class="btn primary" style="flex:1;justify-content:center" onclick="saveServerConfig()">Сохранить и подключить</button>
+                <button class="btn" onclick="manualSync()">Синхронизировать сейчас</button>
+              </div>
+              <div style="margin-top:10px;padding:8px 10px;background:var(--bg);border-radius:var(--rm);border:.5px solid var(--br)">
+                <div class="slbl" style="margin-bottom:5px">SQL для создания таблиц (выполнить 1 раз в Supabase SQL Editor)</div>
+                <div style="font-size:10px;font-family:monospace;color:var(--ts);line-height:1.8;background:var(--bg2);padding:8px;border-radius:var(--rm);user-select:all;white-space:pre-wrap">create table requests (
+  id         text primary key,
+  data       jsonb not null,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+create table settings (
+  key        text primary key,
+  value      jsonb not null,
+  updated_at timestamptz default now()
+);
+alter table requests enable row level security;
+alter table settings enable row level security;
+create policy "allow_all" on requests
+  for all using (true) with check (true);
+create policy "allow_all" on settings
+  for all using (true) with check (true);</div>
+              </div>
+            </div>
+            <div class="srow">
+              <div><div class="slbl">Email администратора</div><div class="ssub">Уведомления о новых заявках</div></div>
+              <input class="sinp" type="email" id="cfg-adm" value="admin@qr.kz">
+            </div>
+            <div class="srow">
+              <div><div class="slbl">Email рук. АХО</div><div class="ssub">Уведомления при новой заявке АХО</div></div>
+              <input class="sinp" type="email" id="cfg-boss" value="aho.boss@qr.kz">
+            </div>
+            <div class="srow">
+              <div><div class="slbl">Вести журнал</div><div class="ssub">Фиксировать уведомления</div></div>
+              <input type="checkbox" id="cfg-on" checked style="width:16px;height:16px;cursor:pointer;flex-shrink:0;margin-top:4px">
+            </div>
+
+            <div style="margin-top:22px">
+              <div class="slbl">Виды заявок — Отдел Развития</div>
+              <div class="ssub" style="margin-bottom:6px">Управление видами заявок для пользователей</div>
+              <div class="type-mgr" id="tm-types"></div>
+              <div class="type-add-row">
+                <input id="new-type-inp" type="text" placeholder="Новый вид заявки..." style="flex:1">
+                <button class="btn primary" onclick="addType()">Добавить</button>
+              </div>
+            </div>
+
+            <div style="margin-top:22px">
+              <div class="slbl">Список филиалов</div>
+              <div class="ssub" style="margin-bottom:6px">Управление филиалами</div>
+              <div class="type-mgr" id="tm-branches"></div>
+              <div class="type-add-row">
+                <input id="new-branch-inp" type="text" placeholder="Новый филиал..." style="flex:1">
+                <button class="btn primary" onclick="addBranch()">Добавить</button>
+              </div>
+            </div>
+
+            <div style="margin-top:22px">
+              <div class="slbl">WhatsApp номера</div>
+              <div class="ssub" style="margin-bottom:8px">Рассылка уведомлений о заявках</div>
+              <div class="type-mgr" id="tm-wa"></div>
+              <div class="type-add-row">
+                <input id="new-wa-inp" type="text" placeholder="7712345678 (без +)" style="flex:1">
+                <input id="new-wa-lbl" type="text" placeholder="Метка (Развития / АХО / Все)" style="flex:1">
+                <button class="btn primary" onclick="addWA()">Добавить</button>
+              </div>
+            </div>
+
+            <div style="margin-top:22px">
+              <div class="slbl" style="margin-bottom:4px">Управление учётными данными</div>
+              <div class="ssub" style="margin-bottom:12px">Нажмите "Изменить" для смены логина или пароля любой роли</div>
+              <div class="type-mgr" id="creds-mgr"></div>
+            </div>
+          </div>
+        </div><!-- /a-settings -->
+      </div>
+    </div>
+  </div>
+  <div class="sb-overlay" id="sbo-admin" onclick="toggleSb('sb-admin','sbo-admin')"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL: ПОЛЬЗОВАТЕЛЬ -->
+<div class="overlay" id="ov-user">
+  <div class="modal" style="width:460px">
+    <div class="mh"><div class="mt" id="user-form-title">Новый пользователь</div><button class="xb" onclick="closeOv('ov-user')">X</button></div>
+    <input type="hidden" id="uf-id">
+    <div class="frow">
+      <div class="field">
+        <label><span class="req">*</span> Имя / ФИО</label>
+        <input id="uf-name" type="text" placeholder="Иванов Иван Иванович">
+        <div class="ferr" id="ufe-name">Укажите имя</div>
+      </div>
+      <div class="field">
+        <label><span class="req">*</span> Роль</label>
+        <select id="uf-role"></select>
+      </div>
+    </div>
+    <div class="frow">
+      <div class="field">
+        <label><span class="req">*</span> Логин</label>
+        <input id="uf-login" type="text" autocomplete="off" placeholder="Уникальный логин">
+        <div class="ferr" id="ufe-login">Укажите логин</div>
+      </div>
+      <div class="field">
+        <label><span class="req">*</span> Пароль</label>
+        <input id="uf-pass" type="password" autocomplete="off" placeholder="Пароль">
+        <div class="ferr" id="ufe-pass">Укажите пароль</div>
+      </div>
+    </div>
+    <div class="frow">
+      <div class="field">
+        <label>Филиал</label>
+        <select id="uf-branch"><option value="">— все —</option></select>
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input id="uf-email" type="email" placeholder="user@qr.kz">
+      </div>
+    </div>
+    <div class="field">
+      <label>Телефон</label>
+      <input id="uf-phone" type="tel" placeholder="+7 (___) ___-__-__">
+    </div>
+    <div class="field">
+      <label>Статус</label>
+      <select id="uf-status">
+        <option value="active">Активен</option>
+        <option value="inactive">Заблокирован</option>
+      </select>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:7px;margin-top:12px">
+      <button class="btn" onclick="closeOv('ov-user')">Отмена</button>
+      <button class="btn primary" onclick="saveUser()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: РОЛЬ -->
+<div class="overlay" id="ov-role">
+  <div class="modal" style="width:480px">
+    <div class="mh"><div class="mt" id="role-form-title">Новая роль</div><button class="xb" onclick="closeOv('ov-role')">X</button></div>
+    <input type="hidden" id="rf-id">
+    <div class="frow">
+      <div class="field">
+        <label><span class="req">*</span> Название роли</label>
+        <input id="rf-name" type="text" placeholder="Например: Менеджер">
+        <div class="ferr" id="rfe-name">Укажите название</div>
+      </div>
+      <div class="field">
+        <label><span class="req">*</span> Ключ роли (латиница)</label>
+        <input id="rf-key" type="text" placeholder="manager" oninput="this.value=this.value.replace(/[^a-z0-9_]/g,'')">
+        <div class="ferr" id="rfe-key">Укажите ключ</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Описание</label>
+      <input id="rf-desc" type="text" placeholder="Краткое описание обязанностей роли">
+    </div>
+    <div class="field">
+      <label>Доступы (можно выбрать несколько)</label>
+      <div id="rf-perms" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;padding:10px;background:var(--bg2);border-radius:var(--rm)"></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:7px;margin-top:12px">
+      <button class="btn" onclick="closeOv('ov-role')">Отмена</button>
+      <button class="btn primary" onclick="saveRole()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: СМЕНА ЛОГИНА/ПАРОЛЯ -->
+<div class="overlay" id="ov-creds">
+  <div class="modal" style="width:400px">
+    <div class="mh"><div class="mt">Смена данных — <span id="cr-role-title"></span></div><button class="xb" onclick="closeOv('ov-creds')">X</button></div>
+    <input type="hidden" id="cr-role-key">
+    <div class="field">
+      <label>Новый логин</label>
+      <input id="cr-login" type="text" autocomplete="off" placeholder="Введите новый логин">
+      <div class="ferr" id="cre-login">Логин не может быть пустым</div>
+    </div>
+    <div class="field">
+      <label>Новый пароль</label>
+      <input id="cr-pass" type="password" autocomplete="off" placeholder="Введите новый пароль">
+      <div class="ferr" id="cre-pass">Пароль не может быть пустым</div>
+    </div>
+    <div class="field">
+      <label>Повторите пароль</label>
+      <input id="cr-pass2" type="password" autocomplete="off" placeholder="Повторите новый пароль">
+      <div class="ferr" id="cre-pass2">Пароли не совпадают</div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:7px;margin-top:12px">
+      <button class="btn" onclick="closeOv('ov-creds')">Отмена</button>
+      <button class="btn primary" onclick="saveCreds()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ЛОГИН -->
+<div class="overlay" id="ov-login">
+  <div class="modal" style="width:360px">
+    <div class="mh"><div class="mt" id="login-title">Вход</div><button class="xb" onclick="cancelLogin()">X</button></div>
+    <div class="field"><label>Логин</label><input id="l-user" type="text" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div class="field"><label>Пароль</label><input id="l-pass" type="password" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div id="l-err" style="color:#c0392b;font-size:11px;margin-bottom:8px;display:none;padding:6px 8px;background:#FCEBEB;border-radius:4px">Неверный логин или пароль. Попробуйте снова.</div>
+    <div style="display:flex;justify-content:flex-end;gap:7px">
+      <button class="btn" onclick="cancelLogin()">Отмена</button>
+      <button class="btn primary" onclick="doLogin()">Войти</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ОТКЛОНЕНИЕ -->
+<div class="overlay" id="ov-reject">
+  <div class="modal" style="width:420px">
+    <div class="mh"><div class="mt">Отклонение — <span id="rej-id"></span></div><button class="xb" onclick="closeOv('ov-reject')">X</button></div>
+    <div class="field"><label><span class="req">*</span> Причина отклонения (обязательно)</label><textarea id="rej-reason" placeholder="Укажите причину..." style="min-height:80px"></textarea></div>
+    <div style="display:flex;justify-content:flex-end;gap:7px;margin-top:10px">
+      <button class="btn" onclick="closeOv('ov-reject')">Отмена</button>
+      <button class="btn danger" onclick="doReject()">Отклонить</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: КОММЕНТАРИЙ -->
+<div class="overlay" id="ov-comment">
+  <div class="modal">
+    <div class="mh"><div class="mt">Комментарии — <span id="cm-id"></span></div><button class="xb" onclick="closeOv('ov-comment')">X</button></div>
+    <div style="max-height:220px;overflow-y:auto;margin-bottom:12px;padding:8px;background:var(--bg2);border-radius:var(--rm)" id="cm-list"></div>
+    <div class="field"><label>Новый комментарий</label><textarea id="cm-text" placeholder="Введите комментарий..."></textarea></div>
+    <div style="display:flex;justify-content:flex-end;gap:7px">
+      <button class="btn" onclick="closeOv('ov-comment')">Закрыть</button>
+      <button class="btn primary" onclick="addComment()">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ПРОДЛЕНИЕ -->
+<div class="overlay" id="ov-extend">
+  <div class="modal" style="width:440px">
+    <div class="mh"><div class="mt">Продление срока — <span id="ext-id"></span></div><button class="xb" onclick="closeOv('ov-extend')">X</button></div>
+    <div style="max-height:150px;overflow-y:auto;margin-bottom:10px;padding:8px;background:var(--bg2);border-radius:var(--rm)" id="ext-hist"></div>
+    <div class="field"><label><span class="req">*</span> Причина продления (обязательно)</label><textarea id="ext-reason" placeholder="Укажите причину..." style="min-height:70px"></textarea></div>
+    <div style="display:flex;justify-content:flex-end;gap:7px;margin-top:10px">
+      <button class="btn" onclick="closeOv('ov-extend')">Отмена</button>
+      <button class="btn primary" onclick="doExtend()">Продлить на 5 раб. дней</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ФОРМА ADMIN -->
+<div class="overlay" id="ov-admin-form">
+  <div class="modal" style="width:520px">
+    <div class="mh"><div class="mt">Новая заявка (Администратор)</div><button class="xb" onclick="closeOv('ov-admin-form')">X</button></div>
+    <div class="field"><label>Отдел</label><select id="af-dept" onchange="afToggleType()"><option value="razvit">Развития</option><option value="aho">АХО</option></select></div>
+    <div class="field" id="af-type-wrap"><label>Вид заявки (Развития)</label><select id="af-type"></select></div>
+    <div class="frow">
+      <div class="field"><label><span class="req">*</span> ФИО</label><input id="af-name" type="text" placeholder="Иванов Иван"><div class="ferr" id="afe-name">Укажите ФИО</div></div>
+      <div class="field"><label><span class="req">*</span> Филиал</label><select id="af-branch"><option value="">— выберите —</option></select><div class="ferr" id="afe-branch">Выберите филиал</div></div>
+    </div>
+    <div class="frow">
+      <div class="field"><label>Место</label><input id="af-room" placeholder="Каб. 101"></div>
+      <div class="field"><label>Приоритет</label><select id="af-prio"><option value="normal">Обычный</option><option value="high">Высокий</option><option value="urgent">Срочно</option></select></div>
+    </div>
+    <div class="field"><label><span class="req">*</span> Описание</label><textarea id="af-desc" placeholder="Описание..."></textarea><div class="ferr" id="afe-desc">Заполните описание</div></div>
+    <div class="frow">
+      <div class="field"><label>Телефон</label><input id="af-phone" type="tel" placeholder="+7"></div>
+      <div class="field"><label>Исполнитель</label><input id="af-exec" type="text" placeholder="Не назначен"></div>
+    </div>
+    <div class="field">
+      <label>Прикрепить файлы</label>
+      <div class="file-zone" onclick="document.getElementById('af-files').click()">
+        <input type="file" id="af-files" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" onchange="handleFiles('af')">
+        <div style="font-size:11px;color:var(--ts)">Нажмите для выбора файлов</div>
+      </div>
+      <div class="flist" id="af-flist"></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:7px;margin-top:10px">
+      <button class="btn" onclick="closeOv('ov-admin-form')">Отмена</button>
+      <button class="btn primary" onclick="adminSubmit()">Создать заявку</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ======================================================
+   КОНФИГ SUPABASE
+   ====================================================== */
+var SERVER_CONFIG = {
+  enabled:      false,
+  supabaseUrl:  '',   // https://xxxx.supabase.co
+  supabaseKey:  '',   // anon public key
+  syncInterval: 15000 // автосинхронизация каждые 15 секунд
+};
+
+/* ======================================================
+   КОНФИГ УЧЁТНЫХ ДАННЫХ
+   ====================================================== */
+var CREDS = {
+  aho_boss:    { login: 'boss',     pass: 'aho2024'  },
+  aho_exec:    { login: 'executor', pass: 'exec2024' },
+  razvit_exec: { login: 'dev',      pass: 'dev2024'  },
+  admin:       { login: 'razvit',   pass: '0726'     }
+};
+
+var ROLE_TITLES = {
+  aho_boss: 'Руководитель АХО',
+  aho_exec: 'Исполнитель АХО',
+  razvit_exec: 'Исполнитель Развития',
+  admin: 'Администратор'
+};
+
+var ROLES = ['user','aho_boss','aho_exec','razvit_exec','admin'];
+var SLB = {new:'Новая',pending:'На согласовании',approved:'Согласовано',progress:'В работе',done:'Выполнено',rejected:'Отклонено'};
+var PLB = {normal:'Обычный',high:'Высокий',urgent:'Срочно'};
+
+/* ======================================================
+   СОСТОЯНИЕ
+   ====================================================== */
+var currentRole = 'user';
+var loginTarget = '';
+var loginPrevBtn = null;
+var rejectId = '', commentId = '', extendId = '';
+var _bossFilter = 'all';
+var _execAhoFilter = 'all';
+var _execRazvitFilter = 'all';
+var _aFilter = { kind: 'all', val: 'all' };
+var reqs = [];
+var seq = 1000;
+var elog = [];
+var pendingFiles = {};
+var _syncTimer = null;
+
+/* ======================================================
+   SUPABASE — синхронизация с базой данных
+   Каждая заявка = одна строка в таблице requests
+   id = заявки.id, data = весь объект заявки (jsonb)
+   ====================================================== */
+function sbReady() {
+  return SERVER_CONFIG.enabled &&
+    SERVER_CONFIG.supabaseUrl &&
+    SERVER_CONFIG.supabaseKey &&
+    SERVER_CONFIG.supabaseUrl !== '' &&
+    SERVER_CONFIG.supabaseKey !== '';
+}
+
+function sbHeaders() {
+  return {
+    'Content-Type':  'application/json',
+    'apikey':        SERVER_CONFIG.supabaseKey,
+    'Authorization': 'Bearer ' + SERVER_CONFIG.supabaseKey,
+    'Prefer':        'return=minimal'
+  };
+}
+
+function sbUrl(path) {
+  return SERVER_CONFIG.supabaseUrl.replace(/\/$/, '') + '/rest/v1/' + path;
+}
+
+function updateSyncBadge(status, text) {
+  var badge = document.getElementById('sync-badge');
+  if (!badge) return;
+  var map = {
+    local:   { bg:'#F1EFE8', color:'#444441', label:'Локально' },
+    syncing: { bg:'#E6F1FB', color:'#0C447C', label:'Синхронизация...' },
+    ok:      { bg:'#EAF3DE', color:'#27500A', label:'Подключено' },
+    error:   { bg:'#FCEBEB', color:'#791F1F', label:'Ошибка соединения' }
+  };
+  var s = map[status] || map.local;
+  badge.style.background = s.bg;
+  badge.style.color = s.color;
+  badge.textContent = text || s.label;
+}
+
+// Загрузить все заявки с Supabase
+function pullFromServer(callback) {
+  if (!sbReady()) { if (callback) callback(false); return; }
+  updateSyncBadge('syncing');
+  fetch(sbUrl('requests?select=id,data&order=created_at.desc'), {
+    headers: sbHeaders()
+  })
+  .then(function(r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  })
+  .then(function(rows) {
+    // rows = [{id, data}, ...]
+    var serverReqs = rows.map(function(row) {
+      var r = row.data;
+      if (!r.comments)   r.comments = [];
+      if (!r.extensions) r.extensions = [];
+      if (!r.files)      r.files = [];
+      return r;
+    });
+    reqs = serverReqs;
+    localStorage.setItem('qr_reqs', JSON.stringify(reqs));
+    updateSyncBadge('ok');
+    refreshAllPanels();
+    if (callback) callback(true);
+  })
+  .catch(function(e) {
+    updateSyncBadge('error');
+    console.warn('Supabase pull error:', e);
+    if (callback) callback(false, e.message);
+  });
+}
+
+// Сохранить одну заявку в Supabase (upsert)
+function pushReqToServer(req, callback) {
+  if (!sbReady()) { if (callback) callback(false); return; }
+  // Копируем без base64-файлов если слишком большие
+  var payload = JSON.parse(JSON.stringify(req));
+  if (payload.files) {
+    payload.files = payload.files.map(function(f) {
+      return { name: f.name, size: f.size, type: f.type, data: f.data };
+    });
+  }
+  fetch(sbUrl('requests'), {
+    method: 'POST',
+    headers: Object.assign({}, sbHeaders(), { 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+    body: JSON.stringify({ id: req.id, data: payload })
+  })
+  .then(function(r) {
+    if (!r.ok) return r.text().then(function(t){ throw new Error(t); });
+    updateSyncBadge('ok');
+    if (callback) callback(true);
+  })
+  .catch(function(e) {
+    updateSyncBadge('error');
+    console.warn('Supabase push error:', e);
+    if (callback) callback(false, e.message);
+  });
+}
+
+// Сохранить все данные (первоначальный импорт)
+function pushAllToServer(callback) {
+  if (!sbReady()) { if (callback) callback(false); return; }
+  updateSyncBadge('syncing');
+  var pending = reqs.length;
+  if (pending === 0) { updateSyncBadge('ok'); if (callback) callback(true); return; }
+  var hadError = false;
+  reqs.forEach(function(req) {
+    pushReqToServer(req, function(ok) {
+      if (!ok) hadError = true;
+      pending--;
+      if (pending === 0) {
+        updateSyncBadge(hadError ? 'error' : 'ok');
+        if (callback) callback(!hadError);
+      }
+    });
+  });
+}
+
+function saveAndSync(changedId) {
+  localStorage.setItem('qr_reqs', JSON.stringify(reqs));
+  localStorage.setItem('qr_seq', String(seq));
+  if (sbReady() && changedId) {
+    var req = reqs.find(function(r){ return r.id === changedId; });
+    if (req) pushReqToServer(req, null);
+  } else if (sbReady() && reqs.length > 0) {
+    pushReqToServer(reqs[0], null);
+  }
+}
+
+function saveReqs() { saveAndSync(); }
+
+function refreshAllPanels() {
+  if (currentRole === 'admin')       renderAdmin();
+  if (currentRole === 'aho_boss')    renderBoss();
+  if (currentRole === 'aho_exec')    renderExecAho();
+  if (currentRole === 'razvit_exec') renderExecRazvit();
+  updateAnUsers(); updateAnRoles();
+  var cnt = reqs.filter(function(r){ return r.src === 'user'; }).length;
+  var el = document.getElementById('u-cnt');
+  if (el) el.textContent = cnt;
+}
+
+function startAutoSync() {
+  if (_syncTimer) clearInterval(_syncTimer);
+  if (!sbReady()) return;
+  _syncTimer = setInterval(function() {
+    pullFromServer(null);
+  }, SERVER_CONFIG.syncInterval);
+}
+
+/* ======================================================
+   WA НОМЕРА — раздельные для каждого отдела
+   ====================================================== */
+var DEFAULT_WA = [
+  { num: '77471607822', label: 'Все', dept: 'all' },
+  { num: '77719696655', label: 'Все', dept: 'all' },
+  { num: '77086589072', label: 'АХО', dept: 'aho' }
+];
+
+function getWAList() {
+  try { var s = localStorage.getItem('qr_wa'); if(s) return JSON.parse(s); } catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_WA));
+}
+function saveWAList(arr) { localStorage.setItem('qr_wa', JSON.stringify(arr)); }
+
+function getWAForDept(dept) {
+  var list = getWAList();
+  return list.filter(function(w){ return w.dept === 'all' || w.dept === dept; });
+}
+
+/* ======================================================
+   ПОЛЬЗОВАТЕЛИ — управление
+   ====================================================== */
+var PERMS_LIST = [
+  { key:'view_razvit',  label:'Просмотр — Развития' },
+  { key:'exec_razvit',  label:'Исполнение — Развития' },
+  { key:'view_aho',     label:'Просмотр — АХО' },
+  { key:'approve_aho',  label:'Согласование — АХО' },
+  { key:'exec_aho',     label:'Исполнение — АХО' },
+  { key:'manage_all',   label:'Управление всеми заявками' },
+  { key:'settings',     label:'Настройки системы' },
+  { key:'export',       label:'Экспорт данных' }
+];
+
+function getUsers() {
+  try { var s = localStorage.getItem('qr_users'); if(s) return JSON.parse(s); } catch(e){}
+  return [];
+}
+function saveUsers(arr) { localStorage.setItem('qr_users', JSON.stringify(arr)); }
+
+function getCustomRoles() {
+  try { var s = localStorage.getItem('qr_roles'); if(s) return JSON.parse(s); } catch(e){}
+  return [];
+}
+function saveCustomRoles(arr) { localStorage.setItem('qr_roles', JSON.stringify(arr)); }
+
+function getAllRoles() {
+  var builtIn = [
+    { id:'user',        name:'Пользователь',          key:'user',        desc:'Подача заявок', builtin:true },
+    { id:'aho_boss',    name:'Руководитель АХО',       key:'aho_boss',    desc:'Согласование заявок АХО', builtin:true },
+    { id:'aho_exec',    name:'Исполнитель АХО',        key:'aho_exec',    desc:'Выполнение заявок АХО', builtin:true },
+    { id:'razvit_exec', name:'Исполнитель Развития',   key:'razvit_exec', desc:'Выполнение заявок Развития', builtin:true },
+    { id:'admin',       name:'Администратор',          key:'admin',       desc:'Полный доступ', builtin:true }
+  ];
+  return builtIn.concat(getCustomRoles());
+}
+
+function openUserForm(userId) {
+  var users = getUsers();
+  var roles = getAllRoles();
+  var u = userId ? users.find(function(x){ return x.id === userId; }) : null;
+  document.getElementById('user-form-title').textContent = u ? 'Редактировать пользователя' : 'Новый пользователь';
+  document.getElementById('uf-id').value = userId || '';
+  document.getElementById('uf-name').value = u ? u.name : '';
+  document.getElementById('uf-login').value = u ? u.login : '';
+  document.getElementById('uf-pass').value = '';
+  document.getElementById('uf-email').value = u ? (u.email||'') : '';
+  document.getElementById('uf-phone').value = u ? (u.phone||'') : '';
+  document.getElementById('uf-status').value = u ? (u.status||'active') : 'active';
+  // Заполняем роли
+  var sel = document.getElementById('uf-role');
+  sel.innerHTML = roles.map(function(r){
+    return '<option value="'+r.key+'"'+(u&&u.role===r.key?' selected':'')+'>'+r.name+'</option>';
+  }).join('');
+  // Заполняем филиалы
+  var bs = document.getElementById('uf-branch');
+  bs.innerHTML = '<option value="">— все —</option>' + getBranches().map(function(b){
+    return '<option value="'+b+'"'+(u&&u.branch===b?' selected':'')+'>'+b+'</option>';
+  }).join('');
+  // Сбрасываем ошибки
+  ['ufe-name','ufe-login','ufe-pass'].forEach(function(id){ document.getElementById(id).style.display='none'; });
+  openOv('ov-user');
+  setTimeout(function(){ document.getElementById('uf-name').focus(); }, 150);
+}
+
+function saveUser() {
+  var name  = document.getElementById('uf-name').value.trim();
+  var login = document.getElementById('uf-login').value.trim();
+  var pass  = document.getElementById('uf-pass').value;
+  var editId = document.getElementById('uf-id').value;
+  var users = getUsers();
+  var ok = true;
+
+  document.getElementById('ufe-name').style.display  = !name  ? 'block':'none';
+  document.getElementById('uf-name').classList.toggle('ie',!name);
+  if(!name) ok=false;
+
+  document.getElementById('ufe-login').style.display = !login ? 'block':'none';
+  document.getElementById('uf-login').classList.toggle('ie',!login);
+  if(!login) ok=false;
+
+  // Пароль обязателен только при создании
+  var needPass = !editId || pass;
+  if(!editId && !pass) {
+    document.getElementById('ufe-pass').style.display = 'block';
+    document.getElementById('uf-pass').classList.add('ie');
+    ok = false;
+  } else {
+    document.getElementById('ufe-pass').style.display = 'none';
+    document.getElementById('uf-pass').classList.remove('ie');
+  }
+
+  // Проверяем уникальность логина
+  var duplicate = users.find(function(u){ return u.login === login && u.id !== editId; });
+  if(duplicate) {
+    document.getElementById('ufe-login').textContent = 'Этот логин уже занят';
+    document.getElementById('ufe-login').style.display = 'block';
+    document.getElementById('uf-login').classList.add('ie');
+    ok = false;
+  } else {
+    document.getElementById('ufe-login').textContent = 'Укажите логин';
+  }
+
+  if(!ok) return;
+
+  var userData = {
+    id:     editId || ('u_' + Date.now()),
+    name:   name,
+    login:  login,
+    pass:   pass || (editId ? users.find(function(u){ return u.id===editId; }).pass : ''),
+    role:   document.getElementById('uf-role').value,
+    branch: document.getElementById('uf-branch').value,
+    email:  document.getElementById('uf-email').value.trim(),
+    phone:  document.getElementById('uf-phone').value.trim(),
+    status: document.getElementById('uf-status').value,
+    created: editId ? (users.find(function(u){ return u.id===editId; })||{}).created : nowStr()
+  };
+
+  if(editId) {
+    var idx = users.findIndex(function(u){ return u.id===editId; });
+    if(idx !== -1) users[idx] = userData;
+  } else {
+    users.push(userData);
+  }
+
+  saveUsers(users);
+  updateAnUsers();
+  closeOv('ov-user');
+  renderUsersTable();
+  toast(editId ? 'Пользователь обновлён' : 'Пользователь добавлен');
+}
+
+function deleteUser(userId) {
+  if(!confirm('Удалить пользователя?')) return;
+  var users = getUsers().filter(function(u){ return u.id !== userId; });
+  saveUsers(users);
+  updateAnUsers();
+  renderUsersTable();
+  toast('Пользователь удалён');
+}
+
+function renderUsersTable() {
+  var el = document.getElementById('users-table');
+  if(!el) return;
+  var users = getUsers();
+  updateAnUsers();
+  if(!users.length) {
+    el.innerHTML = '<div class="empty">Пользователей нет. Нажмите "+ Добавить пользователя"</div>';
+    return;
+  }
+  var roles = getAllRoles();
+  el.innerHTML = '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:11px">' +
+    '<thead><tr style="background:var(--bg2);border-bottom:.5px solid var(--br)">' +
+    '<th style="padding:8px 10px;text-align:left;font-weight:600">ФИО</th>' +
+    '<th style="padding:8px 10px;text-align:left;font-weight:600">Логин</th>' +
+    '<th style="padding:8px 10px;text-align:left;font-weight:600">Роль</th>' +
+    '<th style="padding:8px 10px;text-align:left;font-weight:600">Филиал</th>' +
+    '<th style="padding:8px 10px;text-align:left;font-weight:600">Email</th>' +
+    '<th style="padding:8px 10px;text-align:left;font-weight:600">Статус</th>' +
+    '<th style="padding:8px 10px;text-align:left;font-weight:600">Действия</th>' +
+    '</tr></thead><tbody>' +
+    users.map(function(u){
+      var roleObj = roles.find(function(r){ return r.key === u.role; });
+      var roleName = roleObj ? roleObj.name : u.role;
+      var statusBadge = u.status === 'active'
+        ? '<span style="background:#EAF3DE;color:#27500A;padding:2px 7px;border-radius:100px;font-size:10px;font-weight:600">Активен</span>'
+        : '<span style="background:#FCEBEB;color:#791F1F;padding:2px 7px;border-radius:100px;font-size:10px;font-weight:600">Заблокирован</span>';
+      return '<tr style="border-bottom:.5px solid var(--br)">' +
+        '<td style="padding:8px 10px;font-weight:500">' + u.name + '</td>' +
+        '<td style="padding:8px 10px;color:var(--ts)">' + u.login + '</td>' +
+        '<td style="padding:8px 10px"><span style="background:var(--bg2);border:.5px solid var(--br);border-radius:4px;padding:2px 6px">' + roleName + '</span></td>' +
+        '<td style="padding:8px 10px;color:var(--ts)">' + (u.branch||'Все') + '</td>' +
+        '<td style="padding:8px 10px;color:var(--ts)">' + (u.email||'—') + '</td>' +
+        '<td style="padding:8px 10px">' + statusBadge + '</td>' +
+        '<td style="padding:8px 10px"><div style="display:flex;gap:4px">' +
+        '<button class="btn sm" onclick="openUserForm(\''+u.id+'\')">Изменить</button>' +
+        '<button class="btn sm danger" onclick="deleteUser(\''+u.id+'\')">Удалить</button>' +
+        '</div></td></tr>';
+    }).join('') +
+    '</tbody></table></div>';
+}
+
+function updateAnUsers() {
+  var el = document.getElementById('an-users');
+  if(el) el.textContent = getUsers().length;
+}
+
+/* ======================================================
+   РОЛИ — управление
+   ====================================================== */
+function openRoleForm(roleId) {
+  var roles = getCustomRoles();
+  var r = roleId ? roles.find(function(x){ return x.id === roleId; }) : null;
+  document.getElementById('role-form-title').textContent = r ? 'Редактировать роль' : 'Новая роль';
+  document.getElementById('rf-id').value = roleId || '';
+  document.getElementById('rf-name').value = r ? r.name : '';
+  document.getElementById('rf-key').value  = r ? r.key  : '';
+  document.getElementById('rf-desc').value = r ? (r.desc||'') : '';
+  // Права доступа
+  var permsContainer = document.getElementById('rf-perms');
+  permsContainer.innerHTML = PERMS_LIST.map(function(p){
+    var checked = r && r.perms && r.perms.indexOf(p.key) !== -1;
+    return '<label style="display:flex;align-items:center;gap:5px;font-size:11px;cursor:pointer;padding:4px 8px;background:var(--bg);border:.5px solid var(--br);border-radius:var(--rm);transition:all .15s" ' +
+      'onmouseover="this.style.borderColor=\'var(--br2)\'" onmouseout="this.style.borderColor=\'var(--br)\'">' +
+      '<input type="checkbox" value="'+p.key+'" '+(checked?'checked':'')+' style="width:13px;height:13px;cursor:pointer">'+p.label+'</label>';
+  }).join('');
+  ['rfe-name','rfe-key'].forEach(function(id){ document.getElementById(id).style.display='none'; });
+  openOv('ov-role');
+  setTimeout(function(){ document.getElementById('rf-name').focus(); }, 150);
+}
+
+function saveRole() {
+  var name = document.getElementById('rf-name').value.trim();
+  var key  = document.getElementById('rf-key').value.trim();
+  var editId = document.getElementById('rf-id').value;
+  var ok = true;
+
+  document.getElementById('rfe-name').style.display = !name ? 'block':'none';
+  document.getElementById('rf-name').classList.toggle('ie',!name);
+  if(!name) ok=false;
+
+  document.getElementById('rfe-key').style.display = !key ? 'block':'none';
+  document.getElementById('rf-key').classList.toggle('ie',!key);
+  if(!key) ok=false;
+
+  if(!ok) return;
+
+  var perms = Array.from(document.querySelectorAll('#rf-perms input:checked')).map(function(c){ return c.value; });
+  var roles = getCustomRoles();
+
+  var roleData = {
+    id:    editId || ('r_' + Date.now()),
+    name:  name,
+    key:   key,
+    desc:  document.getElementById('rf-desc').value.trim(),
+    perms: perms,
+    builtin: false,
+    created: editId ? (roles.find(function(r){ return r.id===editId; })||{}).created : nowStr()
+  };
+
+  if(editId) {
+    var idx = roles.findIndex(function(r){ return r.id === editId; });
+    if(idx !== -1) roles[idx] = roleData;
+  } else {
+    roles.push(roleData);
+  }
+
+  saveCustomRoles(roles);
+  updateAnRoles();
+  closeOv('ov-role');
+  renderRolesTable();
+  toast(editId ? 'Роль обновлена' : 'Роль "'+name+'" добавлена');
+}
+
+function deleteRole(roleId) {
+  if(!confirm('Удалить роль? Пользователи с этой ролью не потеряют доступ, но роль будет удалена.')) return;
+  var roles = getCustomRoles().filter(function(r){ return r.id !== roleId; });
+  saveCustomRoles(roles);
+  updateAnRoles();
+  renderRolesTable();
+  toast('Роль удалена');
+}
+
+function renderRolesTable() {
+  var el = document.getElementById('roles-table');
+  if(!el) return;
+  var allRoles = getAllRoles();
+  updateAnRoles();
+  el.innerHTML = '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:11px">' +
+    '<thead><tr style="background:var(--bg2);border-bottom:.5px solid var(--br)">' +
+    '<th style="padding:8px 10px;text-align:left;font-weight:600">Название</th>' +
+    '<th style="padding:8px 10px;text-align:left;font-weight:600">Ключ</th>' +
+    '<th style="padding:8px 10px;text-align:left;font-weight:600">Описание</th>' +
+    '<th style="padding:8px 10px;text-align:left;font-weight:600">Доступы</th>' +
+    '<th style="padding:8px 10px;text-align:left;font-weight:600">Тип</th>' +
+    '<th style="padding:8px 10px;text-align:left;font-weight:600">Действия</th>' +
+    '</tr></thead><tbody>' +
+    allRoles.map(function(r){
+      var permLabels = r.perms ? r.perms.map(function(p){
+        var found = PERMS_LIST.find(function(x){ return x.key===p; });
+        return found ? '<span style="background:var(--bg2);border:.5px solid var(--br);border-radius:3px;padding:1px 5px;font-size:9px;margin:1px;display:inline-block">'+found.label+'</span>' : '';
+      }).join('') : '—';
+      var typeBadge = r.builtin
+        ? '<span style="background:#FDF3E3;color:#7D4E00;padding:2px 7px;border-radius:100px;font-size:10px;font-weight:600">Системная</span>'
+        : '<span style="background:#E6F1FB;color:#0C447C;padding:2px 7px;border-radius:100px;font-size:10px;font-weight:600">Пользовательская</span>';
+      var actions = r.builtin
+        ? '<span style="font-size:10px;color:var(--ts)">Нельзя изменить</span>'
+        : '<div style="display:flex;gap:4px"><button class="btn sm" onclick="openRoleForm(\''+r.id+'\')">Изменить</button><button class="btn sm danger" onclick="deleteRole(\''+r.id+'\')">Удалить</button></div>';
+      return '<tr style="border-bottom:.5px solid var(--br)">' +
+        '<td style="padding:8px 10px;font-weight:600">' + r.name + '</td>' +
+        '<td style="padding:8px 10px;font-family:monospace;font-size:10px;color:var(--ts)">' + r.key + '</td>' +
+        '<td style="padding:8px 10px;color:var(--ts)">' + (r.desc||'—') + '</td>' +
+        '<td style="padding:8px 10px">' + permLabels + '</td>' +
+        '<td style="padding:8px 10px">' + typeBadge + '</td>' +
+        '<td style="padding:8px 10px">' + actions + '</td></tr>';
+    }).join('') +
+    '</tbody></table></div>';
+}
+
+function updateAnRoles() {
+  var el = document.getElementById('an-roles');
+  if(el) el.textContent = getAllRoles().length;
+}
+
+/* ======================================================
+   УЧЁТНЫЕ ДАННЫЕ — управление администратором
+   ====================================================== */
+var CREDS_DEFAULT = {
+  aho_boss:    { login: 'boss',     pass: 'aho2024'  },
+  aho_exec:    { login: 'executor', pass: 'exec2024' },
+  razvit_exec: { login: 'dev',      pass: 'dev2024'  },
+  admin:       { login: 'razvit',   pass: '0726'     }
+};
+
+function loadServerConfig() {
+  try {
+    var s = localStorage.getItem('qr_server');
+    if (s) {
+      var cfg = JSON.parse(s);
+      SERVER_CONFIG.enabled      = !!cfg.enabled;
+      SERVER_CONFIG.supabaseUrl  = cfg.supabaseUrl  || '';
+      SERVER_CONFIG.supabaseKey  = cfg.supabaseKey  || '';
+    }
+  } catch(e) {}
+  setTimeout(function() {
+    var onEl  = document.getElementById('cfg-server-on');
+    var urlEl = document.getElementById('cfg-sb-url');
+    var keyEl = document.getElementById('cfg-sb-key');
+    if (onEl)  onEl.checked = SERVER_CONFIG.enabled;
+    if (urlEl && SERVER_CONFIG.supabaseUrl) urlEl.value = SERVER_CONFIG.supabaseUrl;
+    if (keyEl && SERVER_CONFIG.supabaseKey) keyEl.value = SERVER_CONFIG.supabaseKey;
+    if (SERVER_CONFIG.enabled && sbReady()) updateSyncBadge('ok');
+  }, 200);
+}
+
+function saveServerConfig() {
+  var url     = (document.getElementById('cfg-sb-url').value  || '').trim().replace(/\/$/, '');
+  var key     = (document.getElementById('cfg-sb-key').value  || '').trim();
+  var enabled = document.getElementById('cfg-server-on').checked;
+
+  if (enabled && (!url || !key)) {
+    toast('Укажите Project URL и Anon Key');
+    return;
+  }
+  if (enabled && !url.startsWith('https://')) {
+    toast('Project URL должен начинаться с https://');
+    return;
+  }
+
+  SERVER_CONFIG.supabaseUrl = url;
+  SERVER_CONFIG.supabaseKey = key;
+  SERVER_CONFIG.enabled     = enabled;
+  localStorage.setItem('qr_server', JSON.stringify({
+    enabled: enabled, supabaseUrl: url, supabaseKey: key
+  }));
+
+  if (enabled) {
+    pullFromServer(function(ok) {
+      if (ok) {
+        // Загрузили с сервера — теперь отправим локальные данные если сервер пуст
+        pushAllToServer(function() {
+          toast('Supabase подключён! Данные синхронизированы.');
+          startAutoSync();
+        });
+      } else {
+        toast('Ошибка подключения — проверьте Project URL и Anon Key');
+        SERVER_CONFIG.enabled = false;
+        document.getElementById('cfg-server-on').checked = false;
+        updateSyncBadge('error');
+      }
+    });
+  } else {
+    if (_syncTimer) clearInterval(_syncTimer);
+    updateSyncBadge('local');
+    toast('Синхронизация отключена. Данные хранятся локально.');
+  }
+}
+
+function toggleServerSync(checked) {
+  SERVER_CONFIG.enabled = checked;
+  if (!checked) { if (_syncTimer) clearInterval(_syncTimer); updateSyncBadge('local'); }
+}
+
+function manualSync() {
+  if (!sbReady()) { toast('Сначала настройте Supabase и включите синхронизацию'); return; }
+  updateSyncBadge('syncing');
+  pushAllToServer(function(ok) {
+    toast(ok ? 'Данные успешно синхронизированы с Supabase' : 'Ошибка синхронизации — проверьте настройки');
+  });
+}
+
+function loadCreds() {
+  try {
+    var s = localStorage.getItem('qr_creds');
+    if (s) {
+      var saved = JSON.parse(s);
+      Object.keys(CREDS_DEFAULT).forEach(function(k) {
+        if (saved[k]) CREDS[k] = saved[k];
+      });
+    }
+  } catch(e) {}
+}
+
+function saveCreds() {
+  var key   = document.getElementById('cr-role-key').value;
+  var login = document.getElementById('cr-login').value.trim();
+  var pass  = document.getElementById('cr-pass').value;
+  var pass2 = document.getElementById('cr-pass2').value;
+  var ok = true;
+
+  document.getElementById('cre-login').style.display = !login ? 'block' : 'none';
+  document.getElementById('cr-login').classList.toggle('ie', !login);
+  if (!login) ok = false;
+
+  document.getElementById('cre-pass').style.display = !pass ? 'block' : 'none';
+  document.getElementById('cr-pass').classList.toggle('ie', !pass);
+  if (!pass) ok = false;
+
+  var mismatch = pass !== pass2;
+  document.getElementById('cre-pass2').style.display = mismatch ? 'block' : 'none';
+  document.getElementById('cr-pass2').classList.toggle('ie', mismatch);
+  if (mismatch) ok = false;
+
+  if (!ok) return;
+
+  CREDS[key] = { login: login, pass: pass };
+  try { localStorage.setItem('qr_creds', JSON.stringify(CREDS)); } catch(e) {}
+  closeOv('ov-creds');
+  renderCredsMgr();
+  toast('Данные роли "' + ROLE_TITLES[key] + '" обновлены');
+}
+
+function openChangeCreds(roleKey) {
+  document.getElementById('cr-role-key').value = roleKey;
+  document.getElementById('cr-role-title').textContent = ROLE_TITLES[roleKey];
+  document.getElementById('cr-login').value = CREDS[roleKey].login;
+  document.getElementById('cr-pass').value = '';
+  document.getElementById('cr-pass2').value = '';
+  ['cre-login','cre-pass','cre-pass2'].forEach(function(id){
+    document.getElementById(id).style.display = 'none';
+  });
+  ['cr-login','cr-pass','cr-pass2'].forEach(function(id){
+    document.getElementById(id).classList.remove('ie');
+  });
+  openOv('ov-creds');
+  setTimeout(function(){ document.getElementById('cr-login').focus(); }, 150);
+}
+
+function renderCredsMgr() {
+  var el = document.getElementById('creds-mgr');
+  if (!el) return;
+  var rows = [
+    { key: 'aho_boss',    label: 'Руководитель АХО' },
+    { key: 'aho_exec',    label: 'Исполнитель АХО' },
+    { key: 'razvit_exec', label: 'Исполнитель Развития' },
+    { key: 'admin',       label: 'Администратор' }
+  ];
+  el.innerHTML = rows.map(function(r) {
+    var c = CREDS[r.key];
+    return '<div class="type-row">' +
+      '<div><span class="slbl">' + r.label + '</span>' +
+      '<div class="ssub" style="margin-top:1px">Логин: <strong>' + c.login + '</strong> &nbsp;|&nbsp; Пароль: <strong>' + '•'.repeat(c.pass.length) + '</strong></div></div>' +
+      '<button class="btn sm primary" onclick="openChangeCreds(\'' + r.key + '\')">Изменить</button>' +
+      '</div>';
+  }).join('');
+}
+function saveReqs() {
+  saveAndSync();
+}
+function loadReqs() {
+  try {
+    var s = localStorage.getItem('qr_reqs');
+    if(s) { reqs = JSON.parse(s); reqs.forEach(function(r){ if(!r.comments)r.comments=[]; if(!r.extensions)r.extensions=[]; if(!r.files)r.files=[]; }); }
+    var q = localStorage.getItem('qr_seq'); if(q) seq = parseInt(q);
+  } catch(e){}
+}
+function getRTypes() { try{ var s=localStorage.getItem('qr_rtypes'); if(s)return JSON.parse(s); }catch(e){} return ['Электрика','Мебель','Ремонт','Сантехника','Прочее']; }
+function saveRTypes(a) { localStorage.setItem('qr_rtypes', JSON.stringify(a)); }
+function getBranches() { try{ var s=localStorage.getItem('qr_branches'); if(s)return JSON.parse(s); }catch(e){} return ['Главный офис','Мега Силк Астана','Хан-шатыр','Астана Склад','Маметова','Мега Алматы','Апорт','Алматы Склад','Шымкент','Актобе','Атырау','Актау','Павлодар','Караганда']; }
+function saveBranches(a) { localStorage.setItem('qr_branches', JSON.stringify(a)); }
+
+/* ======================================================
+   ТЕМА
+   ====================================================== */
+function toggleTheme() {
+  var d = document.documentElement;
+  var dark = d.getAttribute('data-theme') === 'dark';
+  d.setAttribute('data-theme', dark ? 'light' : 'dark');
+  document.getElementById('theme-lbl').textContent = dark ? 'Светлая' : 'Тёмная';
+  localStorage.setItem('qr_theme', dark ? 'light' : 'dark');
+}
+function loadTheme() {
+  var t = localStorage.getItem('qr_theme') || 'light';
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('theme-lbl').textContent = t === 'dark' ? 'Тёмная' : 'Светлая';
+}
+
+/* ======================================================
+   ЛОГИН — КАЖДЫЙ РАЗ ТРЕБУЕТ ПАРОЛЬ
+   ====================================================== */
+function switchTab(role, btn) {
+  if(role === 'user') {
+    activateRole('user', btn);
+    return;
+  }
+  // Сохраняем какую вкладку пытаемся открыть
+  loginTarget = role;
+  loginPrevBtn = btn;
+  // Показываем форму входа
+  document.getElementById('login-title').textContent = 'Вход — ' + ROLE_TITLES[role];
+  document.getElementById('l-user').value = '';
+  document.getElementById('l-pass').value = '';
+  document.getElementById('l-err').style.display = 'none';
+  openOv('ov-login');
+  setTimeout(function(){ document.getElementById('l-user').focus(); }, 150);
+}
+
+function doLogin() {
+  var u = document.getElementById('l-user').value.trim();
+  var p = document.getElementById('l-pass').value;
+  var c = CREDS[loginTarget];
+  if(c && u === c.login && p === c.pass) {
+    closeOv('ov-login');
+    activateRole(loginTarget, loginPrevBtn);
+    toast('Добро пожаловать, ' + ROLE_TITLES[loginTarget] + '!');
+  } else {
+    document.getElementById('l-err').style.display = 'block';
+    document.getElementById('l-pass').value = '';
+    document.getElementById('l-user').select();
+  }
+}
+
+function cancelLogin() {
+  closeOv('ov-login');
+  // Возвращаем активность на текущую вкладку
+  document.querySelectorAll('.rtab').forEach(function(b) { b.classList.remove('active'); });
+  var activeTab = document.getElementById('tab-' + currentRole);
+  if(activeTab) activeTab.classList.add('active');
+}
+
+function activateRole(role, btn) {
+  currentRole = role;
+  ROLES.forEach(function(r) {
+    var p = document.getElementById('panel-' + r);
+    if(p) p.style.display = r === role ? 'block' : 'none';
+  });
+  document.querySelectorAll('.rtab').forEach(function(b){ b.classList.remove('active'); });
+  if(btn) btn.classList.add('active');
+  if(role === 'admin') renderAdmin();
+  if(role === 'aho_boss') renderBoss();
+  if(role === 'aho_exec') renderExecAho();
+  if(role === 'razvit_exec') renderExecRazvit();
+}
+
+function logoutRole() {
+  activateRole('user', document.getElementById('tab-user'));
+  toast('Вы вышли из системы');
+}
+
+/* ======================================================
+   SIDEBAR MOBILE
+   ====================================================== */
+function toggleSb(sbId, soId) {
+  document.getElementById(sbId).classList.toggle('open');
+  document.getElementById(soId).classList.toggle('open');
+}
+
+/* ======================================================
+   МОДАЛЬНЫЕ ОКНА
+   ====================================================== */
+function openOv(id) { document.getElementById(id).classList.add('open'); }
+function closeOv(id) { document.getElementById(id).classList.remove('open'); }
+
+/* ======================================================
+   ФАЙЛЫ
+   ====================================================== */
+function handleFiles(prefix) {
+  var input = document.getElementById(prefix + '-files');
+  if(!pendingFiles[prefix]) pendingFiles[prefix] = [];
+  var files = Array.from(input.files);
+  var remaining = files.length;
+  if(!remaining) { renderFList(prefix); return; }
+  files.forEach(function(f) {
+    if(f.size > 2 * 1024 * 1024) { toast('Файл ' + f.name + ' превышает 2МБ'); remaining--; if(!remaining) renderFList(prefix); return; }
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      pendingFiles[prefix].push({ name: f.name, size: f.size, type: f.type, data: e.target.result });
+      remaining--;
+      if(!remaining) renderFList(prefix);
+    };
+    reader.readAsDataURL(f);
+  });
+  input.value = '';
+}
+function renderFList(prefix) {
+  var el = document.getElementById(prefix + '-flist');
+  var files = pendingFiles[prefix] || [];
+  el.innerHTML = files.map(function(f, i) {
+    return '<div class="ftag">' + f.name + ' <span class="fx" onclick="removeFile(\'' + prefix + '\',' + i + ')">x</span></div>';
+  }).join('');
+}
+function removeFile(prefix, idx) {
+  if(pendingFiles[prefix]) pendingFiles[prefix].splice(idx, 1);
+  renderFList(prefix);
+}
+function fileLinks(files) {
+  if(!files || !files.length) return '';
+  return files.map(function(f) {
+    return '<a class="flink" href="' + f.data + '" download="' + f.name + '">' + f.name + '</a>';
+  }).join('');
+}
+
+/* ======================================================
+   УТИЛИТЫ
+   ====================================================== */
+function nowStr() { return new Date().toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+function calcDue(from) {
+  var d = new Date(from); var w = 0;
+  while(w < 5) { d.setDate(d.getDate() + 1); var day = d.getDay(); if(day !== 0 && day !== 6) w++; }
+  return d.toISOString().split('T')[0];
+}
+function getDueStatus(r) {
+  var today = new Date(); today.setHours(0,0,0,0);
+  var due = new Date(r.deadline); due.setHours(0,0,0,0);
+  var diff = Math.ceil((due - today) / 86400000);
+  if(r.status === 'done' || r.status === 'rejected') return { text: 'Завершено', color: '#27500A', bg: '#EAF3DE' };
+  if(diff < 0) return { text: 'Просрочено на ' + Math.abs(diff) + ' дн.', color: '#791F1F', bg: '#FCEBEB' };
+  if(diff === 0) return { text: 'Последний день', color: '#633806', bg: '#FAEEDA' };
+  return { text: 'Осталось ' + diff + ' дн.', color: '#0C447C', bg: '#E6F1FB' };
+}
+function validate(fields) {
+  var ok = true;
+  fields.forEach(function(f) {
+    var el = document.getElementById(f.id);
+    var v = el ? (el.tagName === 'SELECT' ? el.value : el.value.trim()) : '';
+    var fail = !v;
+    var er = document.getElementById(f.eid);
+    if(er) er.style.display = fail ? 'block' : 'none';
+    if(el) el.classList.toggle('ie', fail);
+    if(fail) ok = false;
+  });
+  return ok;
+}
+function toast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 2800); }
+
+/* ======================================================
+   ЗАПОЛНЕНИЕ СЕЛЕКТОВ
+   ====================================================== */
+function fillBranches() {
+  var branches = getBranches();
+  var html = '<option value="">— выберите —</option>' + branches.map(function(b){ return '<option>' + b + '</option>'; }).join('');
+  ['rz-branch','ah-branch','af-branch'].forEach(function(id){ var e = document.getElementById(id); if(e) e.innerHTML = html; });
+}
+function fillTypeGrid() {
+  var types = getRTypes();
+  var grid = document.getElementById('razvit-type-grid');
+  if(!grid) return;
+  window._rType = types[0] || 'Прочее';
+  grid.innerHTML = types.map(function(t, i) {
+    return '<button class="topt' + (i === 0 ? ' sel' : '') + '" onclick="pickType(this,\'' + t + '\')">' + t + '</button>';
+  }).join('');
+}
+function fillAdminTypes() {
+  var types = getRTypes();
+  var el = document.getElementById('af-type');
+  if(el) el.innerHTML = types.map(function(t){ return '<option>' + t + '</option>'; }).join('');
+}
+
+/* ======================================================
+   ПОЛЬЗОВАТЕЛЬ
+   ====================================================== */
+function uSwitch(t, btn) {
+  document.querySelectorAll('.utab').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  document.getElementById('u-form-view').style.display = t === 'form' ? 'block' : 'none';
+  document.getElementById('u-mine-view').style.display = t === 'mine' ? 'block' : 'none';
+  if(t === 'mine') renderMine();
+}
+function pickDept(dept, btn) {
+  document.querySelectorAll('.dept-btn').forEach(function(b){ b.classList.remove('sel'); });
+  btn.classList.add('sel');
+  document.getElementById('step1').style.display = 'none';
+  document.getElementById('form-razvit').style.display = dept === 'razvit' ? 'block' : 'none';
+  document.getElementById('form-aho').style.display = dept === 'aho' ? 'block' : 'none';
+}
+function backDept() {
+  document.getElementById('step1').style.display = 'block';
+  document.getElementById('form-razvit').style.display = 'none';
+  document.getElementById('form-aho').style.display = 'none';
+  document.querySelectorAll('.dept-btn').forEach(function(b){ b.classList.remove('sel'); });
+}
+function pickType(btn, v) {
+  window._rType = v;
+  document.querySelectorAll('#razvit-type-grid .topt').forEach(function(b){ b.classList.remove('sel'); });
+  btn.classList.add('sel');
+}
+
+function submitRazvit() {
+  if(!validate([{id:'rz-name',eid:'rze-name'},{id:'rz-branch',eid:'rze-branch'},{id:'rz-desc',eid:'rze-desc'}])) return;
+  var now = new Date();
+  var r = {
+    id: 'РАЗ-' + (++seq), dept: 'razvit',
+    type: window._rType || getRTypes()[0] || 'Прочее',
+    name: document.getElementById('rz-name').value.trim(),
+    branch: document.getElementById('rz-branch').value,
+    room: document.getElementById('rz-room').value.trim(),
+    prio: document.getElementById('rz-prio').value,
+    desc: document.getElementById('rz-desc').value.trim(),
+    phone: document.getElementById('rz-phone').value.trim(),
+    status: 'new', date: nowStr(), deadline: calcDue(now),
+    comments: [], extensions: [], files: pendingFiles['rz'] || [], src: 'user', rejectReason: ''
+  };
+  reqs.unshift(r); saveReqs(); logEmail('new', r);
+  pendingFiles['rz'] = [];
+  ['rz-name','rz-room','rz-desc','rz-phone'].forEach(function(id){ var e=document.getElementById(id); if(e)e.value=''; });
+  document.getElementById('rz-branch').value = '';
+  document.getElementById('rz-prio').value = 'normal';
+  document.getElementById('rz-flist').innerHTML = '';
+  fillTypeGrid(); backDept();
+  document.getElementById('u-cnt').textContent = reqs.filter(function(x){ return x.src === 'user'; }).length;
+  toast('Заявка ' + r.id + ' успешно отправлена!');
+}
+
+function submitAho() {
+  if(!validate([{id:'ah-name',eid:'ahe-name'},{id:'ah-branch',eid:'ahe-branch'},{id:'ah-desc',eid:'ahe-desc'}])) return;
+  var now = new Date();
+  var r = {
+    id: 'АХО-' + (++seq), dept: 'aho', type: 'АХО',
+    name: document.getElementById('ah-name').value.trim(),
+    branch: document.getElementById('ah-branch').value,
+    room: document.getElementById('ah-room').value.trim(),
+    prio: 'normal',
+    desc: document.getElementById('ah-desc').value.trim(),
+    phone: document.getElementById('ah-phone').value.trim(),
+    status: 'pending', date: nowStr(), deadline: calcDue(now),
+    comments: [], extensions: [], files: pendingFiles['ah'] || [], src: 'user', rejectReason: ''
+  };
+  reqs.unshift(r); saveReqs(); logEmail('new', r);
+  pendingFiles['ah'] = [];
+  ['ah-name','ah-room','ah-desc','ah-phone'].forEach(function(id){ var e=document.getElementById(id); if(e)e.value=''; });
+  document.getElementById('ah-branch').value = '';
+  document.getElementById('ah-flist').innerHTML = '';
+  backDept();
+  document.getElementById('u-cnt').textContent = reqs.filter(function(x){ return x.src === 'user'; }).length;
+  toast('Заявка ' + r.id + ' отправлена на согласование!');
+}
+
+/* ======================================================
+   МОИ ЗАЯВКИ
+   ====================================================== */
+function renderMine() {
+  var mine = reqs.filter(function(r){ return r.src === 'user'; });
+  document.getElementById('u-cnt').textContent = mine.length;
+  var l = document.getElementById('u-rlist'), e = document.getElementById('u-empty');
+  if(!mine.length) { l.innerHTML = ''; e.style.display = 'block'; return; }
+  e.style.display = 'none';
+  l.innerHTML = mine.map(function(r) {
+    var deptCls = r.dept === 'razvit' ? 'razvit' : 'aho';
+    var deptLbl = r.dept === 'razvit' ? 'РАЗ' : 'АХО';
+    var due = getDueStatus(r);
+    var steps = r.dept === 'aho' ? ['pending','approved','progress','done'] : ['new','progress','done'];
+    var slbls = r.dept === 'aho' ? ['На согл.','Согл.','В работе','Готово'] : ['Новая','В работе','Готово'];
+    var curIdx = steps.indexOf(r.status);
+    var isRej = r.status === 'rejected';
+    var track = buildTrack(steps, slbls, curIdx, isRej);
+    var lastCom = (r.comments && r.comments.length) ? r.comments[r.comments.length-1] : null;
+    var flinks = fileLinks(r.files);
+    return '<div class="rc' + (r.prio === 'urgent' ? ' urg' : '') + '">' +
+      '<div class="rt"><div class="ri ' + deptCls + '">' + deptLbl + '</div><div class="rb">' +
+      '<div class="rtr"><span class="rtit">' + r.type + ': ' + r.desc.substring(0,40) + (r.desc.length>40?'...':'') + '</span>' +
+      '<span class="rid">' + r.id + '</span><span class="badge ' + r.status + '">' + SLB[r.status] + '</span>' +
+      (r.prio !== 'normal' ? '<span class="badge ' + r.prio + '">' + PLB[r.prio] + '</span>' : '') + '</div>' +
+      '<div class="rdesc">' + r.desc + '</div>' +
+      '<div class="track">' + track + '</div>' +
+      '<div style="display:inline-block;padding:3px 8px;background:' + due.bg + ';color:' + due.color + ';border-radius:4px;font-size:10px;font-weight:600;margin-top:2px">' + due.text + '</div>' +
+      (isRej && r.rejectReason ? '<div style="margin-top:6px;padding:6px 9px;background:#FCEBEB;border-radius:4px;font-size:11px;color:#791F1F"><strong>Причина отклонения:</strong> ' + r.rejectReason + '</div>' : '') +
+      (lastCom ? '<div style="margin-top:6px;padding:7px 9px;background:var(--bg2);border-radius:4px;border-left:2px solid #4A90E2;font-size:11px"><strong style="color:#0C447C">Комментарий:</strong> ' + lastCom.text + '<div style="font-size:10px;color:var(--tt);margin-top:1px">' + lastCom.by + ' — ' + lastCom.time + '</div></div>' : '') +
+      (flinks ? '<div style="margin-top:6px"><div style="font-size:10px;color:var(--ts);margin-bottom:3px">Прикреплённые файлы:</div><div class="fattach">' + flinks + '</div></div>' : '') +
+      '</div></div>' +
+      '<div class="rf"><div class="rmeta"><span class="mi">' + r.branch + (r.room?' — '+r.room:'') + '</span><span class="mi">Подано: ' + r.date + '</span><span class="mi">Срок: ' + r.deadline + '</span>' +
+      (r.extensions && r.extensions.length ? '<span class="mi">Продлено ' + r.extensions.length + ' р.</span>' : '') + '</div></div></div>';
+  }).join('');
+}
+
+function buildTrack(steps, lbls, curIdx, isRej) {
+  return steps.map(function(s, i) {
+    var done = i < curIdx;
+    var cur = i === curIdx && !isRej;
+    var rej = isRej && i === curIdx;
+    var dotCls = rej ? 'rej' : (done ? 'done' : (cur ? 'cur' : ''));
+    var lblCls = done ? 'done' : (cur ? 'cur' : '');
+    var lineHtml = i > 0 ? '<div class="trk-line' + (done||cur?' done':'') + '"></div>' : '';
+    return '<div class="trk-step"><div class="trk-row">' + lineHtml + '<div class="trk-dot ' + dotCls + '"></div></div><div class="trk-lbl ' + lblCls + '">' + lbls[i] + '</div></div>';
+  }).join('');
+}
+
+/* ======================================================
+   РУК. АХО
+   ====================================================== */
+function bossFilterFn(val, btn) {
+  _bossFilter = val;
+  document.querySelectorAll('#panel-aho_boss .ni').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  renderBoss();
+}
+function renderBoss() {
+  var all = reqs.filter(function(r){ return r.dept === 'aho'; });
+  document.getElementById('bn-all').textContent = all.length;
+  ['pending','approved','rejected','progress','done'].forEach(function(s){ document.getElementById('bn-'+s).textContent = all.filter(function(r){ return r.status===s; }).length; });
+  var list = _bossFilter === 'all' ? all : all.filter(function(r){ return r.status === _bossFilter; });
+  var el = document.getElementById('boss-list'), ee = document.getElementById('boss-empty');
+  if(!list.length) { el.innerHTML = ''; ee.style.display = 'block'; return; }
+  ee.style.display = 'none';
+  el.innerHTML = list.map(function(r) {
+    var due = getDueStatus(r);
+    var flinks = fileLinks(r.files);
+    var actions = '';
+    if(r.status === 'pending') {
+      actions = '<button class="btn sm ok" onclick="approveAho(\'' + r.id + '\')">Согласовать</button><button class="btn sm danger" onclick="openReject(\'' + r.id + '\')">Отклонить</button>';
+    }
+    return '<div class="rc pend">' +
+      '<div class="rt"><div class="ri aho">АХО</div><div class="rb">' +
+      '<div class="rtr"><span class="rtit">' + r.desc.substring(0,50) + (r.desc.length>50?'...':'') + '</span><span class="rid">' + r.id + '</span><span class="badge ' + r.status + '">' + SLB[r.status] + '</span></div>' +
+      '<div class="rdesc">' + r.desc + '</div>' +
+      '<div style="margin-top:5px;display:inline-block;padding:3px 7px;background:' + due.bg + ';color:' + due.color + ';border-radius:4px;font-size:10px;font-weight:600">' + due.text + '</div>' +
+      (r.rejectReason ? '<div style="font-size:10px;color:#c0392b;margin-top:3px">Причина: ' + r.rejectReason + '</div>' : '') +
+      (flinks ? '<div style="margin-top:5px"><div class="fattach">' + flinks + '</div></div>' : '') +
+      '</div></div>' +
+      '<div class="rf"><div class="rmeta"><span class="mi">' + r.name + '</span><span class="mi">' + r.branch + (r.room?' — '+r.room:'') + '</span><span class="mi">' + r.date + '</span><span class="mi">Срок: ' + r.deadline + '</span></div>' +
+      '<div class="ract">' + actions + '<button class="btn sm" onclick="openComment(\'' + r.id + '\')">Заметка (' + (r.comments||[]).length + ')</button><button class="btn wa sm" onclick="sendWA(\'' + r.id + '\')">WhatsApp</button></div></div></div>';
+  }).join('');
+}
+function approveAho(id) {
+  var r = reqs.find(function(x){ return x.id === id; });
+  if(!r) return;
+  r.status = 'approved'; saveReqs(); renderBoss();
+  toast('Заявка ' + id + ' согласована');
+}
+function openReject(id) {
+  rejectId = id;
+  document.getElementById('rej-id').textContent = id;
+  document.getElementById('rej-reason').value = '';
+  openOv('ov-reject');
+  setTimeout(function(){ document.getElementById('rej-reason').focus(); }, 100);
+}
+function doReject() {
+  var reason = document.getElementById('rej-reason').value.trim();
+  if(!reason) { toast('Укажите причину'); return; }
+  var r = reqs.find(function(x){ return x.id === rejectId; });
+  if(!r) return;
+  r.status = 'rejected'; r.rejectReason = reason; saveReqs();
+  closeOv('ov-reject'); renderBoss();
+  toast('Заявка ' + r.id + ' отклонена');
+}
+
+/* ======================================================
+   ИСП. АХО
+   ====================================================== */
+function execAhoFilterFn(val, btn) {
+  _execAhoFilter = val;
+  document.querySelectorAll('#panel-aho_exec .ni').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  renderExecAho();
+}
+function renderExecAho() {
+  // Исполнитель АХО видит ТОЛЬКО approved, progress, done — pending и rejected скрыты
+  var visible = reqs.filter(function(r){ return r.dept === 'aho' && ['approved','progress','done'].indexOf(r.status) !== -1; });
+  document.getElementById('en-all').textContent = visible.length;
+  ['approved','progress','done'].forEach(function(s){ document.getElementById('en-'+s).textContent = visible.filter(function(r){ return r.status===s; }).length; });
+  var list = _execAhoFilter === 'all' ? visible : visible.filter(function(r){ return r.status === _execAhoFilter; });
+  var el = document.getElementById('exec-aho-list'), ee = document.getElementById('exec-aho-empty');
+  if(!list.length) { el.innerHTML = ''; ee.style.display = 'block'; return; }
+  ee.style.display = 'none';
+  el.innerHTML = list.map(function(r) {
+    var due = getDueStatus(r);
+    var flinks = fileLinks(r.files);
+    var actions = '';
+    if(r.status === 'approved') actions = '<button class="btn sm primary" onclick="chStatus(\'' + r.id + '\',\'progress\')">Взять в работу</button>';
+    if(r.status === 'progress') actions = '<button class="btn sm ok" onclick="chStatus(\'' + r.id + '\',\'done\')">Выполнено</button>';
+    return '<div class="rc' + (r.prio==='urgent'?' urg':'') + '">' +
+      '<div class="rt"><div class="ri aho">АХО</div><div class="rb">' +
+      '<div class="rtr"><span class="rtit">' + r.desc.substring(0,50) + (r.desc.length>50?'...':'') + '</span><span class="rid">' + r.id + '</span><span class="badge ' + r.status + '">' + SLB[r.status] + '</span></div>' +
+      '<div class="rdesc">' + r.desc + '</div>' +
+      '<div style="margin-top:5px;display:inline-block;padding:3px 7px;background:' + due.bg + ';color:' + due.color + ';border-radius:4px;font-size:10px;font-weight:600">' + due.text + '</div>' +
+      (r.extensions&&r.extensions.length ? '<div style="font-size:10px;color:var(--ts);margin-top:2px">Продлено '+r.extensions.length+' р.</div>' : '') +
+      (flinks ? '<div style="margin-top:5px"><div class="fattach">' + flinks + '</div></div>' : '') +
+      '</div></div>' +
+      '<div class="rf"><div class="rmeta"><span class="mi">' + r.name + '</span><span class="mi">' + r.branch + (r.room?' — '+r.room:'') + '</span><span class="mi">' + r.date + '</span><span class="mi">Срок: ' + r.deadline + '</span></div>' +
+      '<div class="ract">' + actions + '<button class="btn sm" onclick="openComment(\'' + r.id + '\')">Заметка (' + (r.comments||[]).length + ')</button><button class="btn sm" onclick="openExtend(\'' + r.id + '\')">Продлить</button><button class="btn wa sm" onclick="sendWA(\'' + r.id + '\')">WhatsApp</button></div></div></div>';
+  }).join('');
+}
+
+/* ======================================================
+   ИСП. РАЗВИТИЯ
+   ====================================================== */
+function execRazvitFilterFn(val, btn) {
+  _execRazvitFilter = val;
+  document.querySelectorAll('#panel-razvit_exec .ni').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  renderExecRazvit();
+}
+function renderExecRazvit() {
+  var visible = reqs.filter(function(r){ return r.dept === 'razvit'; });
+  document.getElementById('rn-all').textContent = visible.length;
+  ['new','progress','done'].forEach(function(s){ document.getElementById('rn-'+s).textContent = visible.filter(function(r){ return r.status===s; }).length; });
+  var list = _execRazvitFilter === 'all' ? visible : visible.filter(function(r){ return r.status === _execRazvitFilter; });
+  var el = document.getElementById('exec-razvit-list'), ee = document.getElementById('exec-razvit-empty');
+  if(!list.length) { el.innerHTML = ''; ee.style.display = 'block'; return; }
+  ee.style.display = 'none';
+  el.innerHTML = list.map(function(r) {
+    var due = getDueStatus(r);
+    var flinks = fileLinks(r.files);
+    var actions = '';
+    if(r.status === 'new') actions = '<button class="btn sm primary" onclick="chStatus(\'' + r.id + '\',\'progress\')">Взять в работу</button>';
+    if(r.status === 'progress') actions = '<button class="btn sm ok" onclick="chStatus(\'' + r.id + '\',\'done\')">Выполнено</button>';
+    return '<div class="rc' + (r.prio==='urgent'?' urg':'') + '">' +
+      '<div class="rt"><div class="ri razvit">РАЗ</div><div class="rb">' +
+      '<div class="rtr"><span class="rtit">' + r.type + ': ' + r.desc.substring(0,45) + (r.desc.length>45?'...':'') + '</span><span class="rid">' + r.id + '</span><span class="badge ' + r.status + '">' + SLB[r.status] + '</span>' + (r.prio!=='normal'?'<span class="badge '+r.prio+'">' + PLB[r.prio] + '</span>':'') + '</div>' +
+      '<div class="rdesc">' + r.desc + '</div>' +
+      '<div style="margin-top:5px;display:inline-block;padding:3px 7px;background:' + due.bg + ';color:' + due.color + ';border-radius:4px;font-size:10px;font-weight:600">' + due.text + '</div>' +
+      (r.extensions&&r.extensions.length ? '<div style="font-size:10px;color:var(--ts);margin-top:2px">Продлено '+r.extensions.length+' р.</div>' : '') +
+      (flinks ? '<div style="margin-top:5px"><div class="fattach">' + flinks + '</div></div>' : '') +
+      '</div></div>' +
+      '<div class="rf"><div class="rmeta"><span class="mi">' + r.name + '</span><span class="mi">' + r.branch + (r.room?' — '+r.room:'') + '</span><span class="mi">' + r.date + '</span><span class="mi">Срок: ' + r.deadline + '</span></div>' +
+      '<div class="ract">' + actions + '<button class="btn sm" onclick="openComment(\'' + r.id + '\')">Заметка (' + (r.comments||[]).length + ')</button><button class="btn sm" onclick="openExtend(\'' + r.id + '\')">Продлить</button><button class="btn wa sm" onclick="sendWA(\'' + r.id + '\')">WhatsApp</button></div></div></div>';
+  }).join('');
+}
+
+/* ======================================================
+   СМЕНА СТАТУСА
+   ====================================================== */
+function chStatus(id, s) {
+  var r = reqs.find(function(x){ return x.id === id; });
+  if(!r) return;
+  r.status = s; saveReqs();
+  if(currentRole === 'admin') renderAdmin();
+  if(currentRole === 'aho_boss') renderBoss();
+  if(currentRole === 'aho_exec') renderExecAho();
+  if(currentRole === 'razvit_exec') renderExecRazvit();
+  toast('Статус изменён: ' + SLB[s]);
+}
+
+/* ======================================================
+   АДМИНИСТРАТОР
+   ====================================================== */
+function aN(btn, kind, val) {
+  document.querySelectorAll('#panel-admin .ni').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  var views = ['email','settings','users','roles'];
+  var isView = kind === 'view';
+  var viewVal = isView ? val : '';
+  // Показываем нужную панель
+  document.getElementById('a-main').style.display     = !isView ? 'block' : 'none';
+  document.getElementById('a-email').style.display    = viewVal==='email'    ? 'block' : 'none';
+  document.getElementById('a-settings').style.display = viewVal==='settings' ? 'block' : 'none';
+  document.getElementById('a-users').style.display    = viewVal==='users'    ? 'block' : 'none';
+  document.getElementById('a-roles').style.display    = viewVal==='roles'    ? 'block' : 'none';
+  document.getElementById('a-btns').style.display     = !isView ? 'flex' : 'none';
+  var sb = document.getElementById('sb-admin');
+  if(sb.classList.contains('open')) toggleSb('sb-admin','sbo-admin');
+  if(viewVal==='email')    { document.getElementById('a-title').textContent = 'Журнал уведомлений'; renderElog(); return; }
+  if(viewVal==='settings') { document.getElementById('a-title').textContent = 'Настройки системы';  renderSettingsMgr(); return; }
+  if(viewVal==='users')    { document.getElementById('a-title').textContent = 'Пользователи';        renderUsersTable(); return; }
+  if(viewVal==='roles')    { document.getElementById('a-title').textContent = 'Роли';                renderRolesTable(); return; }
+  _aFilter = { kind: kind, val: val };
+  var lbl = { all:'Все заявки', razvit:'Отдел Развития', aho:'АХО', new:'Новые', pending:'На согласовании', approved:'Согласовано', progress:'В работе', done:'Выполнено', rejected:'Отклонено' };
+  document.getElementById('a-title').textContent = lbl[val] || val;
+  renderAdmin();
+}
+
+function renderAdmin() {
+  var list = reqs;
+  if(_aFilter.kind === 'dept') list = list.filter(function(r){ return r.dept === _aFilter.val; });
+  else if(_aFilter.kind === 'status') list = list.filter(function(r){ return r.status === _aFilter.val; });
+  document.getElementById('s-all').textContent = reqs.length;
+  document.getElementById('s-new').textContent = reqs.filter(function(r){ return r.status==='new'||r.status==='pending'; }).length;
+  document.getElementById('s-pr').textContent = reqs.filter(function(r){ return r.status==='progress'; }).length;
+  document.getElementById('s-dn').textContent = reqs.filter(function(r){ return r.status==='done'; }).length;
+  document.getElementById('an-all').textContent = reqs.length;
+  document.getElementById('an-razvit').textContent = reqs.filter(function(r){ return r.dept==='razvit'; }).length;
+  document.getElementById('an-aho').textContent = reqs.filter(function(r){ return r.dept==='aho'; }).length;
+  ['new','pending','approved','progress','done','rejected'].forEach(function(s){ document.getElementById('an-'+s).textContent = reqs.filter(function(r){ return r.status===s; }).length; });
+  var el = document.getElementById('a-rlist'), ee = document.getElementById('a-empty');
+  if(!list.length) { el.innerHTML = ''; ee.style.display = 'block'; return; }
+  ee.style.display = 'none';
+  var nextMap = { new:['progress','rejected'], pending:['approved','rejected'], approved:['progress','rejected'], progress:['done','rejected'], done:[], rejected:['new'] };
+  var nlb = { progress:'В работу', done:'Выполнено', rejected:'Отклонить', new:'Вернуть', approved:'Согласовать' };
+  el.innerHTML = list.map(function(r) {
+    var deptCls = r.dept === 'razvit' ? 'razvit' : 'aho';
+    var deptLbl = r.dept === 'razvit' ? 'РАЗ' : 'АХО';
+    var due = getDueStatus(r);
+    var nx = (nextMap[r.status]||[]).map(function(s){ return '<button class="btn sm" onclick="chStatus(\'' + r.id + '\',\'' + s + '\')">' + nlb[s] + '</button>'; }).join('');
+    var flinks = fileLinks(r.files);
+    return '<div class="rc' + (r.prio==='urgent'?' urg':'') + (r.status==='pending'?' pend':'') + '">' +
+      '<div class="rt"><div class="ri ' + deptCls + '">' + deptLbl + '</div><div class="rb">' +
+      '<div class="rtr"><span class="rtit">' + r.type + ': ' + r.desc.substring(0,48) + (r.desc.length>48?'...':'') + '</span><span class="rid">' + r.id + '</span><span class="badge ' + r.status + '">' + SLB[r.status] + '</span>' + (r.prio!=='normal'?'<span class="badge '+r.prio+'">' + PLB[r.prio] + '</span>':'') + '</div>' +
+      '<div class="rdesc">' + r.desc + '</div>' +
+      '<div style="margin-top:5px;display:inline-block;padding:3px 7px;background:' + due.bg + ';color:' + due.color + ';border-radius:4px;font-size:10px;font-weight:600">' + due.text + '</div>' +
+      (r.rejectReason ? '<div style="font-size:10px;color:#c0392b;margin-top:3px">Причина: ' + r.rejectReason + '</div>' : '') +
+      (r.extensions&&r.extensions.length ? '<div style="font-size:10px;color:var(--ts);margin-top:2px">Продлено '+r.extensions.length+' р.</div>' : '') +
+      (flinks ? '<div style="margin-top:5px"><div class="fattach">' + flinks + '</div></div>' : '') +
+      '</div></div>' +
+      '<div class="rf"><div class="rmeta"><span class="mi">' + r.name + '</span><span class="mi">' + (r.branch||'') + (r.room?' — '+r.room:'') + '</span>' + (r.exec?'<span class="mi">Исп.: '+r.exec+'</span>':'') + '<span class="mi">' + r.date + '</span><span class="mi">Срок: ' + r.deadline + '</span></div>' +
+      '<div class="ract">' + nx + '<button class="btn sm" onclick="openComment(\'' + r.id + '\')">Комм.(' + (r.comments||[]).length + ')</button><button class="btn sm" onclick="openExtend(\'' + r.id + '\')">Продлить</button><button class="btn wa sm" onclick="sendWA(\'' + r.id + '\')">WA</button></div></div></div>';
+  }).join('');
+}
+
+function openAdminForm() {
+  pendingFiles['af'] = [];
+  document.getElementById('af-flist').innerHTML = '';
+  ['af-name','af-room','af-desc','af-phone','af-exec'].forEach(function(id){ var e=document.getElementById(id); if(e)e.value=''; });
+  var ab = document.getElementById('af-branch'); if(ab) ab.value = '';
+  document.getElementById('af-prio').value = 'normal';
+  document.getElementById('af-dept').value = 'razvit';
+  document.getElementById('af-type-wrap').style.display = 'block';
+  fillAdminTypes();
+  openOv('ov-admin-form');
+}
+function afToggleType() {
+  var isAho = document.getElementById('af-dept').value === 'aho';
+  document.getElementById('af-type-wrap').style.display = isAho ? 'none' : 'block';
+}
+function adminSubmit() {
+  if(!validate([{id:'af-name',eid:'afe-name'},{id:'af-branch',eid:'afe-branch'},{id:'af-desc',eid:'afe-desc'}])) return;
+  var dept = document.getElementById('af-dept').value;
+  var now = new Date();
+  var r = {
+    id: (dept==='aho'?'АХО-':'РАЗ-') + (++seq), dept: dept,
+    type: dept==='aho' ? 'АХО' : document.getElementById('af-type').value,
+    name: document.getElementById('af-name').value.trim(),
+    branch: document.getElementById('af-branch').value,
+    room: document.getElementById('af-room').value.trim(),
+    prio: document.getElementById('af-prio').value,
+    desc: document.getElementById('af-desc').value.trim(),
+    phone: document.getElementById('af-phone').value.trim(),
+    exec: document.getElementById('af-exec').value.trim(),
+    status: dept==='aho' ? 'pending' : 'new',
+    date: nowStr(), deadline: calcDue(now),
+    comments: [], extensions: [], files: pendingFiles['af']||[], src: 'admin', rejectReason: ''
+  };
+  reqs.unshift(r); saveReqs();
+  pendingFiles['af'] = [];
+  closeOv('ov-admin-form');
+  renderAdmin();
+  toast('Заявка создана: ' + r.id);
+}
+
+/* ======================================================
+   НАСТРОЙКИ (менеджер типов, филиалов, WA)
+   ====================================================== */
+function renderSettingsMgr() {
+  // Типы
+  var types = getRTypes();
+  var el1 = document.getElementById('tm-types');
+  el1.innerHTML = types.length ? types.map(function(t,i){
+    return '<div class="type-row"><span>' + t + '</span><button class="btn sm danger" onclick="removeType(' + i + ')">Удалить</button></div>';
+  }).join('') : '<div style="font-size:11px;color:var(--ts);padding:8px">Нет типов</div>';
+  // Филиалы
+  var branches = getBranches();
+  var el2 = document.getElementById('tm-branches');
+  el2.innerHTML = branches.length ? branches.map(function(b,i){
+    return '<div class="type-row"><span>' + b + '</span><button class="btn sm danger" onclick="removeBranch(' + i + ')">Удалить</button></div>';
+  }).join('') : '<div style="font-size:11px;color:var(--ts);padding:8px">Нет филиалов</div>';
+  // WA
+  var waList = getWAList();
+  var el3 = document.getElementById('tm-wa');
+  el3.innerHTML = waList.length ? waList.map(function(w,i){
+    return '<div class="type-row"><span>+' + w.num + ' <span style="color:var(--ts)">(' + w.label + ')</span></span><button class="btn sm danger" onclick="removeWA(' + i + ')">Удалить</button></div>';
+  }).join('') : '<div style="font-size:11px;color:var(--ts);padding:8px">Нет номеров</div>';
+  // Учётные данные
+  renderCredsMgr();
+}
+function addType() {
+  var v = document.getElementById('new-type-inp').value.trim();
+  if(!v) { toast('Введите название'); return; }
+  var t = getRTypes(); if(t.indexOf(v) !== -1) { toast('Уже существует'); return; }
+  t.push(v); saveRTypes(t);
+  document.getElementById('new-type-inp').value = '';
+  renderSettingsMgr(); fillTypeGrid(); fillAdminTypes();
+  toast('Тип "' + v + '" добавлен');
+}
+function removeType(idx) {
+  var t = getRTypes(); t.splice(idx, 1); saveRTypes(t);
+  renderSettingsMgr(); fillTypeGrid(); fillAdminTypes();
+  toast('Тип удалён');
+}
+function addBranch() {
+  var v = document.getElementById('new-branch-inp').value.trim();
+  if(!v) { toast('Введите название'); return; }
+  var b = getBranches(); if(b.indexOf(v) !== -1) { toast('Уже существует'); return; }
+  b.push(v); saveBranches(b);
+  document.getElementById('new-branch-inp').value = '';
+  renderSettingsMgr(); fillBranches();
+  toast('Филиал "' + v + '" добавлен');
+}
+function removeBranch(idx) {
+  var b = getBranches(); b.splice(idx, 1); saveBranches(b);
+  renderSettingsMgr(); fillBranches();
+  toast('Филиал удалён');
+}
+function addWA() {
+  var num = document.getElementById('new-wa-inp').value.trim().replace(/[^\d]/g,'');
+  var lbl = document.getElementById('new-wa-lbl').value.trim() || 'Все';
+  if(!num) { toast('Введите номер'); return; }
+  var dept = lbl.toLowerCase().indexOf('ахо') !== -1 || lbl.toLowerCase().indexOf('aho') !== -1 ? 'aho' :
+             lbl.toLowerCase().indexOf('раз') !== -1 || lbl.toLowerCase().indexOf('dev') !== -1 ? 'razvit' : 'all';
+  var list = getWAList();
+  list.push({ num: num, label: lbl, dept: dept });
+  saveWAList(list);
+  document.getElementById('new-wa-inp').value = '';
+  document.getElementById('new-wa-lbl').value = '';
+  renderSettingsMgr();
+  toast('Номер +' + num + ' добавлен');
+}
+function removeWA(idx) {
+  var list = getWAList(); list.splice(idx, 1); saveWAList(list);
+  renderSettingsMgr();
+  toast('Номер удалён');
+}
+
+/* ======================================================
+   КОММЕНТАРИИ
+   ====================================================== */
+function openComment(id) {
+  commentId = id;
+  var r = reqs.find(function(x){ return x.id === id; });
+  if(!r) return;
+  document.getElementById('cm-id').textContent = id;
+  document.getElementById('cm-text').value = '';
+  var cl = document.getElementById('cm-list');
+  cl.innerHTML = !(r.comments && r.comments.length) ?
+    '<div style="text-align:center;font-size:11px;color:var(--ts);padding:10px">Комментариев нет</div>' :
+    r.comments.map(function(c){ return '<div style="padding:7px 0;border-bottom:.5px solid var(--br)"><div style="font-size:11px;font-weight:600">' + c.by + ' — ' + c.time + '</div><div style="font-size:11px;color:var(--ts);margin-top:2px">' + c.text + '</div></div>'; }).join('');
+  openOv('ov-comment');
+  setTimeout(function(){ document.getElementById('cm-text').focus(); }, 100);
+}
+function addComment() {
+  var text = document.getElementById('cm-text').value.trim();
+  if(!text) { toast('Введите комментарий'); return; }
+  var r = reqs.find(function(x){ return x.id === commentId; });
+  if(!r) return;
+  var byMap = { admin:'Администратор', aho_boss:'Рук. АХО', aho_exec:'Исп. АХО', razvit_exec:'Исп. Развития' };
+  r.comments.push({ text: text, time: nowStr(), by: byMap[currentRole] || 'Система' });
+  saveReqs(); closeOv('ov-comment');
+  if(currentRole==='admin') renderAdmin();
+  if(currentRole==='aho_boss') renderBoss();
+  if(currentRole==='aho_exec') renderExecAho();
+  if(currentRole==='razvit_exec') renderExecRazvit();
+  toast('Комментарий добавлен');
+}
+
+/* ======================================================
+   ПРОДЛЕНИЕ
+   ====================================================== */
+function openExtend(id) {
+  extendId = id;
+  var r = reqs.find(function(x){ return x.id === id; });
+  if(!r) return;
+  document.getElementById('ext-id').textContent = id;
+  document.getElementById('ext-reason').value = '';
+  var hl = document.getElementById('ext-hist');
+  hl.innerHTML = !(r.extensions && r.extensions.length) ?
+    '<div style="text-align:center;font-size:11px;color:var(--ts);padding:8px">Продлений не было</div>' :
+    r.extensions.map(function(e){ return '<div style="padding:5px 0;border-bottom:.5px solid var(--br)"><div style="font-size:10px;color:#BA7517">' + e.oldDue + ' → ' + e.newDue + '</div><div style="font-size:11px;color:var(--ts)">' + e.reason + '</div><div style="font-size:10px;color:var(--tt)">' + e.time + '</div></div>'; }).join('');
+  openOv('ov-extend');
+  setTimeout(function(){ document.getElementById('ext-reason').focus(); }, 100);
+}
+function doExtend() {
+  var reason = document.getElementById('ext-reason').value.trim();
+  if(!reason || reason.length < 5) { toast('Укажите причину (минимум 5 символов)'); return; }
+  var r = reqs.find(function(x){ return x.id === extendId; });
+  if(!r) return;
+  var old = r.deadline;
+  r.deadline = calcDue(new Date(r.deadline));
+  r.extensions.push({ oldDue: old, newDue: r.deadline, reason: reason, time: nowStr() });
+  saveReqs(); closeOv('ov-extend');
+  if(currentRole==='admin') renderAdmin();
+  if(currentRole==='aho_exec') renderExecAho();
+  if(currentRole==='razvit_exec') renderExecRazvit();
+  toast('Срок продлён на 5 рабочих дней');
+}
+
+/* ======================================================
+   WHATSAPP — раздельные номера по отделу
+   ====================================================== */
+function sendWA(id) {
+  var r = reqs.find(function(x){ return x.id === id; });
+  if(!r) return;
+  var msg = encodeURIComponent(
+    'ЗАЯВКА ' + r.id + '\n' +
+    'Отдел: ' + (r.dept==='aho'?'АХО':'Развития') + '\n' +
+    'Тип: ' + r.type + '\n' +
+    'Статус: ' + SLB[r.status] + '\n' +
+    'Заявитель: ' + r.name + '\n' +
+    'Филиал: ' + (r.branch||'') + (r.room?' — '+r.room:'') + '\n' +
+    'Описание: ' + r.desc + '\n' +
+    'Дата: ' + r.date + '\n' +
+    'Срок: ' + r.deadline
+  );
+  var nums = getWAForDept(r.dept);
+  if(!nums.length) { toast('Нет WhatsApp номеров для отправки'); return; }
+  nums.forEach(function(w){ window.open('https://wa.me/' + w.num + '?text=' + msg, '_blank'); });
+  toast('Отправлено в WhatsApp (' + nums.length + ' номера)');
+}
+
+/* ======================================================
+   EMAIL ЖУРНАЛ
+   ====================================================== */
+function logEmail(type, req) {
+  var on = document.getElementById('cfg-on');
+  if(on && !on.checked) return;
+  var time = nowStr();
+  var msgs = {
+    new: 'Новая заявка ' + req.id + ' — ' + (req.dept==='aho'?'АХО':'Развития') + ' — ' + req.name,
+    approved: 'Заявка ' + req.id + ' согласована',
+    done: 'Заявка ' + req.id + ' выполнена',
+    rejected: 'Заявка ' + req.id + ' отклонена'
+  };
+  elog.unshift({ type: type, time: time, msg: msgs[type] || type });
+  var ec = document.getElementById('an-elog'); if(ec) ec.textContent = elog.length;
+}
+function renderElog() {
+  var el = document.getElementById('elog-list');
+  if(!el) return;
+  if(!elog.length) { el.innerHTML = '<div class="empty" style="padding:.8rem">Уведомлений нет</div>'; return; }
+  el.innerHTML = elog.slice(0,40).map(function(e){
+    return '<div class="jentry"><div class="jdot ' + e.type + '"></div><div><div style="font-size:11px;font-weight:600;color:var(--tp)">' + e.msg + '</div><div style="font-size:10px;color:var(--ts);margin-top:1px">' + e.time + '</div></div></div>';
+  }).join('');
+}
+
+/* ======================================================
+   EXCEL ЭКСПОРТ
+   ====================================================== */
+function exportXLS(deptF, stF) {
+  var list = reqs;
+  if(deptF !== 'all') list = list.filter(function(r){ return r.dept === deptF; });
+  if(stF !== 'all') list = list.filter(function(r){ return r.status === stF; });
+  if(!list.length) { toast('Нет заявок для экспорта'); return; }
+  if(typeof XLSX === 'undefined') { toast('Библиотека загружается...'); return; }
+  var data = list.map(function(r) {
+    return { 'Номер':r.id,'Отдел':r.dept==='aho'?'АХО':'Развития','Тип':r.type,'Статус':SLB[r.status],'Приоритет':PLB[r.prio],'Заявитель':r.name,'Филиал':r.branch||'','Место':r.room||'','Телефон':r.phone||'','Исполнитель':r.exec||'','Описание':r.desc,'Дата':r.date,'Срок':r.deadline,'Файлы':(r.files||[]).map(function(f){ return f.name; }).join(', ') };
+  });
+  var ws = XLSX.utils.json_to_sheet(data);
+  var wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Заявки');
+  XLSX.writeFile(wb, 'QR_Zaявки_' + stF + '.xlsx');
+  toast('Экспортировано: ' + list.length + ' заявок');
+}
+
+/* ======================================================
+   ИНИЦИАЛИЗАЦИЯ
+   ====================================================== */
+loadTheme();
+loadReqs();
+loadCreds();
+loadServerConfig();
+updateAnUsers();
+updateAnRoles();
+startAutoSync();
+// Если сервер включён — загружаем актуальные данные при старте
+if (SERVER_CONFIG.enabled && sbReady()) {
+  pullFromServer(function(ok) {
+    if (ok) toast('Данные загружены с сервера');
+  });
+}
+updateAnRoles();
+fillBranches();
+fillTypeGrid();
+fillAdminTypes();
+
+// Демо-данные при первом запуске
+if(reqs.length === 0) {
+  var nowD = new Date();
+  reqs = [
+    { id:'РАЗ-1001', dept:'razvit', type:'Электрика', name:'Смирнова А.В.', branch:'Мега Алматы', room:'Отдел ТВ', prio:'urgent', desc:'Не работает розетка в отделе электроники. Перестала работать после грозы.', phone:'+7 701 111 11 11', exec:'', status:'new', date:'21.05 09:15', deadline:calcDue(nowD), comments:[{text:'Вызываем электрика',time:'21.05 10:30',by:'Исп. Развития'}], extensions:[], files:[], src:'user', rejectReason:'' },
+    { id:'РАЗ-1002', dept:'razvit', type:'Мебель', name:'Ахметов Б.К.', branch:'Главный офис', room:'Переговорная А', prio:'normal', desc:'Сломан стул у переговорного стола, требует замены.', phone:'', exec:'', status:'progress', date:'20.05 10:30', deadline:calcDue(new Date(nowD.getTime()+172800000)), comments:[], extensions:[], files:[], src:'user', rejectReason:'' },
+    { id:'АХО-1003', dept:'aho', type:'АХО', name:'Нурланова Г.Т.', branch:'Хан-шатыр', room:'Офис 203', prio:'normal', desc:'Необходимо заказать канцтовары: ручки, бумага А4, файлы — 100 штук.', phone:'', exec:'', status:'pending', date:'20.05 14:00', deadline:calcDue(nowD), comments:[], extensions:[], files:[], src:'user', rejectReason:'' },
+    { id:'АХО-1004', dept:'aho', type:'АХО', name:'Козлов Д.М.', branch:'Астана Склад', room:'', prio:'normal', desc:'Уборка складского помещения после инвентаризации.', phone:'+7 705 444 55 66', exec:'', status:'approved', date:'19.05 11:20', deadline:calcDue(new Date(nowD.getTime()+259200000)), comments:[{text:'Принято в работу',time:'20.05 09:00',by:'Рук. АХО'}], extensions:[], files:[], src:'user', rejectReason:'' },
+    { id:'РАЗ-1005', dept:'razvit', type:'Сантехника', name:'Берикова С.А.', branch:'Мега Силк Астана', room:'Туалет этаж 2', prio:'high', desc:'Течёт кран в туалете, сильная протечка.', phone:'', exec:'', status:'done', date:'17.05 09:00', deadline:'2026-05-23', comments:[{text:'Кран заменён',time:'18.05 14:00',by:'Исп. Развития'}], extensions:[], files:[], src:'user', rejectReason:'' }
+  ];
+  seq = 1005;
+  saveReqs();
+}
+
+// Показываем пользовательскую панель
+activateRole('user', document.getElementById('tab-user'));
+</script>
+</body>
+</html>
